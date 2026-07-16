@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tasty Recipes — Kosher Recipes From What's In Your Kitchen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFBF5; --panel:#FFFFFF; --panel-2:#FFF3E7;
+    --ink:#2B211B; --text-dim:#8A7A6D;
+    --border:#F0DFCD; --border-strong:#E3C9A8;
+    --tomato:#E24E2A; --tomato-dark:#C23D1D; --olive:#6B8E4E; --olive-dark:#54703D;
+    --gold:#D9A441;
+    --meat:#B5482F; --dairy:#3F7EA6; --pareve:#6B8E4E;
+    --shadow:0 4px 18px rgba(43,33,27,.08);
+    --shadow-lg:0 16px 40px rgba(43,33,27,.16);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased; }
+  ::selection{background:var(--tomato); color:#fff;}
+  h1,h2,h3{font-family:'Fraunces',serif;}
+
+  header.site-header{ position:sticky; top:0; z-index:60; background:var(--panel); border-bottom:1px solid var(--border);
+    padding:14px 28px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-mark{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--tomato),var(--gold));display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .brand-mark svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .brand-text{font-family:'Fraunces'; font-weight:600; font-size:20px;}
+  .brand-sub{font-family:'IBM Plex Mono'; font-size:9.5px; color:var(--text-dim); letter-spacing:.14em; text-transform:uppercase; margin-top:1px;}
+  .btn{font-family:'Inter'; font-weight:600; font-size:13.5px; cursor:pointer; border:none; border-radius:10px; transition:.15s;}
+  .btn-primary{background:var(--tomato); color:#fff; padding:11px 20px; box-shadow:var(--shadow);}
+  .btn-primary:hover{background:var(--tomato-dark); transform:translateY(-1px);}
+  .btn-ghost{background:var(--panel-2); color:var(--ink); padding:11px 18px; border:1px solid var(--border-strong);}
+  .btn-ghost:hover{background:var(--border);}
+  .user-chip{display:flex; align-items:center; gap:10px; background:var(--panel-2); border:1px solid var(--border-strong); border-radius:30px; padding:6px 16px 6px 6px; cursor:pointer;}
+  .user-avatar{width:30px;height:30px;border-radius:50%;background:var(--olive);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;}
+  .user-chip-name{font-size:13px; font-weight:600;}
+
+  .hero{padding:64px 28px 40px; text-align:center; background:radial-gradient(ellipse at top, var(--panel-2), var(--bg) 65%);}
+  .hero-eyebrow{font-family:'IBM Plex Mono'; font-size:11.5px; color:var(--tomato); letter-spacing:.2em; text-transform:uppercase; margin-bottom:16px;}
+  h1.hero-title{font-size:clamp(32px,5.2vw,54px); font-weight:600; margin:0 0 16px; line-height:1.08;}
+  h1.hero-title em{font-style:italic; color:var(--tomato);}
+  .hero-desc{max-width:600px; margin:0 auto; color:var(--text-dim); font-size:16px; line-height:1.65;}
+
+  .wizard{max-width:840px; margin:0 auto; padding:0 24px 90px;}
+  .steps-bar{display:flex; align-items:center; justify-content:center; gap:8px; margin:36px 0 40px; flex-wrap:wrap;}
+  .step-dot{display:flex; align-items:center; gap:8px; font-family:'IBM Plex Mono'; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--text-dim);}
+  .step-dot .num{width:26px;height:26px;border-radius:50%;background:var(--panel-2); border:1px solid var(--border-strong); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--text-dim); transition:.2s;}
+  .step-dot.active .num{background:var(--tomato); border-color:var(--tomato); color:#fff;}
+  .step-dot.done .num{background:var(--olive); border-color:var(--olive); color:#fff;}
+  .step-line{width:32px; height:2px; background:var(--border-strong);}
+
+  .wizard-panel{background:var(--panel); border:1px solid var(--border); border-radius:18px; box-shadow:var(--shadow); padding:36px; display:none;}
+  .wizard-panel.active{display:block; animation:panelIn .25s ease;}
+  @keyframes panelIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+  .panel-title{font-size:24px; font-weight:600; margin:0 0 8px;}
+  .panel-sub{color:var(--text-dim); font-size:14px; margin:0 0 26px; line-height:1.6;}
+
+  .search-box{display:flex; align-items:center; gap:10px; background:var(--panel-2); border:1px solid var(--border-strong); border-radius:10px; padding:12px 16px; margin-bottom:20px;}
+  .search-box input{flex:1; background:transparent; border:none; outline:none; font-family:'Inter'; font-size:14.5px; color:var(--ink);}
+  .search-box input::placeholder{color:var(--text-dim);}
+
+  .ing-categories{display:flex; flex-direction:column; gap:22px; max-height:400px; overflow-y:auto; padding-right:6px;}
+  .ing-cat-label{font-family:'IBM Plex Mono'; font-size:10.5px; color:var(--olive-dark); text-transform:uppercase; letter-spacing:.1em; margin-bottom:10px;}
+  .ing-chip-grid{display:flex; flex-wrap:wrap; gap:8px;}
+  .ing-chip{font-size:13px; padding:8px 14px; border-radius:20px; border:1px solid var(--border-strong); background:var(--panel); color:var(--ink); cursor:pointer; transition:.12s;}
+  .ing-chip:hover{border-color:var(--tomato);}
+  .ing-chip.selected{background:var(--tomato); border-color:var(--tomato); color:#fff; font-weight:600;}
+
+  .selected-bar{display:flex; flex-wrap:wrap; gap:8px; margin:20px 0; min-height:20px;}
+  .selected-tag{display:flex; align-items:center; gap:6px; background:var(--olive); color:#fff; font-size:12.5px; font-weight:600; padding:6px 8px 6px 12px; border-radius:16px;}
+  .selected-tag button{background:rgba(255,255,255,.25); border:none; color:#fff; width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:11px;line-height:1;}
+
+  .option-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px;}
+  .option-card{border:1.5px solid var(--border-strong); border-radius:14px; padding:18px 14px; text-align:center; cursor:pointer; transition:.15s; background:var(--panel);}
+  .option-card:hover{border-color:var(--tomato);}
+  .option-card.selected{border-color:var(--tomato); background:#FFF1EC;}
+  .option-card .oc-icon{font-size:26px; margin-bottom:8px;}
+  .option-card .oc-label{font-weight:600; font-size:13.5px;}
+
+  .pref-group{margin-bottom:28px;}
+  .pref-group-title{font-weight:600; font-size:14.5px; margin-bottom:12px;}
+
+  .wizard-nav{display:flex; justify-content:space-between; margin-top:30px;}
+
+  #resultsGrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:18px;}
+  .recipe-card{background:var(--panel); border:1px solid var(--border); border-radius:16px; overflow:hidden; cursor:pointer; transition:.18s ease; box-shadow:var(--shadow);}
+  .recipe-card:hover{transform:translateY(-3px); box-shadow:var(--shadow-lg); border-color:var(--tomato);}
+  .recipe-card-top{padding:18px 18px 12px; display:flex; gap:12px; align-items:flex-start;}
+  .recipe-icon{width:46px;height:46px; border-radius:12px; background:var(--panel-2); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0;}
+  .recipe-name{font-family:'Fraunces'; font-weight:600; font-size:17px; line-height:1.2;}
+  .recipe-badges{display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;}
+  .badge{font-family:'IBM Plex Mono'; font-size:9px; text-transform:uppercase; letter-spacing:.06em; padding:3px 8px; border-radius:6px; font-weight:600;}
+  .badge.meat{background:#FBE7E1; color:var(--meat);}
+  .badge.dairy{background:#E4F0F7; color:var(--dairy);}
+  .badge.pareve{background:#EAF2E3; color:var(--pareve);}
+  .badge.spice{background:#FFF1E0; color:#B5762F;}
+  .badge.kid{background:#EEF2FB; color:#4A5FA0;}
+  .badge.ready{background:#EAF7EC; color:var(--olive-dark);}
+  .recipe-desc{padding:0 18px; font-size:12.5px; color:var(--text-dim); line-height:1.5;}
+  .recipe-match{padding:14px 18px 18px; font-size:12px; color:var(--olive-dark); border-top:1px solid var(--border); margin-top:14px; font-weight:600; display:flex; align-items:center; gap:6px;}
+
+  .modal-overlay{position:fixed; inset:0; background:rgba(43,33,27,.5); z-index:200; display:none; align-items:flex-start; justify-content:center; padding:50px 20px; overflow-y:auto;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--panel); border-radius:18px; max-width:600px; width:100%; position:relative; box-shadow:var(--shadow-lg); animation:panelIn .2s ease;}
+  .modal-close{position:absolute; top:16px; right:16px; background:var(--panel-2); border:1px solid var(--border-strong); border-radius:8px; width:32px;height:32px; cursor:pointer; font-size:15px; z-index:2;}
+  .modal-head{padding:32px 32px 18px; border-bottom:1px solid var(--border); display:flex; gap:16px; align-items:flex-start;}
+  .modal-icon{width:56px;height:56px;border-radius:14px;background:var(--panel-2);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;}
+  .modal-title{font-family:'Fraunces'; font-size:26px; font-weight:600; line-height:1.1;}
+  .modal-body{padding:24px 32px;}
+  .modal-section-title{font-family:'IBM Plex Mono'; font-size:11px; color:var(--tomato); text-transform:uppercase; letter-spacing:.1em; margin-bottom:10px;}
+  .ing-list{list-style:none; padding:0; margin:0 0 24px; display:grid; gap:8px;}
+  .ing-list li{font-size:14px; display:flex; justify-content:space-between; gap:10px; padding:9px 12px; background:var(--panel-2); border-radius:8px;}
+  .ing-list li .ing-name{font-weight:600;}
+  .ing-list li .ing-amount{color:var(--text-dim); font-family:'IBM Plex Mono'; font-size:12.5px; white-space:nowrap;}
+  .ing-list li.have{border-left:3px solid var(--olive);}
+  .steps-list{list-style:decimal; padding-left:20px; display:grid; gap:12px; margin:0;}
+  .steps-list li{font-size:14px; line-height:1.6;}
+  .modal-footer{padding:20px 32px 30px; display:flex; gap:10px; border-top:1px solid var(--border);}
+
+  .auth-tabs{display:flex; gap:8px; margin-bottom:22px;}
+  .auth-tab{flex:1; text-align:center; padding:10px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; background:var(--panel-2); border:1px solid var(--border-strong); color:var(--text-dim);}
+  .auth-tab.active{background:var(--tomato); color:#fff; border-color:var(--tomato);}
+  .auth-field{margin-bottom:14px;}
+  .auth-field label{display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:var(--text-dim);}
+  .auth-field input{width:100%; padding:11px 14px; border:1px solid var(--border-strong); border-radius:9px; font-family:'Inter'; font-size:14px; outline:none;}
+  .auth-field input:focus{border-color:var(--tomato);}
+  .google-btn{width:100%; display:flex; align-items:center; justify-content:center; gap:10px; padding:12px; border:1px solid var(--border-strong); border-radius:10px; background:#fff; font-weight:600; font-size:13.5px; cursor:pointer; margin-bottom:16px;}
+  .auth-note{font-family:'IBM Plex Mono'; font-size:10.5px; color:var(--text-dim); line-height:1.6; background:var(--panel-2); border-radius:8px; padding:12px; margin-bottom:16px;}
+  .auth-error{color:var(--tomato); font-size:12.5px; margin-top:4px; min-height:16px;}
+
+  .history-list{display:grid; gap:12px;}
+  .history-item{display:flex; align-items:center; gap:14px; background:var(--panel-2); border-radius:10px; padding:12px 16px;}
+  .history-item .recipe-icon{width:38px;height:38px;font-size:18px;}
+  .history-empty{text-align:center; color:var(--text-dim); font-size:13.5px; padding:30px 10px;}
+
+  .disclaimer{max-width:840px; margin:0 auto 40px; padding:16px 20px; border:1px dashed var(--border-strong); border-radius:10px; color:var(--text-dim); font-size:11.5px; line-height:1.6; font-family:'IBM Plex Mono';}
+  footer{border-top:1px solid var(--border); padding:24px 28px; text-align:center; font-family:'IBM Plex Mono'; font-size:10.5px; color:var(--text-dim); letter-spacing:.06em;}
+
+  @media(max-width:640px){
+    .wizard-panel{padding:24px;}
+    .modal-head, .modal-body, .modal-footer{padding-left:20px; padding-right:20px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="brand">
+    <div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M5 3 L5 12 M9 3 L9 12 M5 8 L9 8 M7 12 L7 21"/><path d="M17 3 C14 6 14 11 17 14 C17 16 17 19 17 21"/></svg></div>
+    <div>
+      <div class="brand-text">Tasty Recipes</div>
+      <div class="brand-sub">Kosher Cooking, Made From What You Have</div>
+    </div>
+  </div>
+  <div id="authArea"></div>
+</header>
+
+<section class="hero">
+  <div class="hero-eyebrow">Tell Us What's In Your Kitchen</div>
+  <h1 class="hero-title">Cook something <em>tasty</em>,<br>kosher, and just right.</h1>
+  <p class="hero-desc">Pick your ingredients, tell us what the meal is for and who's eating, and we'll hand you every kosher recipe you can make completely — full ingredient list, exact amounts, no substitutions needed.</p>
+</section>
+
+<div class="wizard">
+  <div class="steps-bar" id="stepsBar"></div>
+
+  <!-- STEP 1: Ingredients -->
+  <div class="wizard-panel active" id="panel1">
+    <div class="panel-title">What's in your kitchen?</div>
+    <p class="panel-sub">Search or browse by category, and tap anything you have on hand. Don't see it? Type it and press Enter to add it anyway. We'll only show recipes you can make in full.</p>
+    <div class="search-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A7A6D" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="ingSearch" type="text" placeholder="Search ingredients, or type your own and press Enter…" oninput="renderIngredients()" onkeypress="if(event.key==='Enter')addCustomIngredient()">
+    </div>
+    <div class="selected-bar" id="selectedBar"></div>
+    <div class="ing-categories" id="ingCategories"></div>
+    <div class="wizard-nav">
+      <span></span>
+      <button class="btn btn-primary" onclick="goToStep(2)">Next: Meal Type →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Meal type -->
+  <div class="wizard-panel" id="panel2">
+    <div class="panel-title">What's this meal for?</div>
+    <p class="panel-sub">We'll match recipes suited to the time and occasion.</p>
+    <div class="option-grid" id="mealTypeGrid"></div>
+    <div class="wizard-nav">
+      <button class="btn btn-ghost" onclick="goToStep(1)">← Back</button>
+      <button class="btn btn-primary" onclick="goToStep(3)">Next: Who's Eating →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Preferences -->
+  <div class="wizard-panel" id="panel3">
+    <div class="panel-title">Who's eating, and how do they like it?</div>
+    <p class="panel-sub">This helps us pick recipes people will actually enjoy.</p>
+    <div class="pref-group">
+      <div class="pref-group-title">Who's at the table?</div>
+      <div class="option-grid" id="eaterGrid"></div>
+    </div>
+    <div class="pref-group">
+      <div class="pref-group-title">Spice level</div>
+      <div class="option-grid" id="spiceGrid"></div>
+    </div>
+    <div class="pref-group">
+      <div class="pref-group-title">Meat, dairy, or pareve?</div>
+      <div class="option-grid" id="koshGrid"></div>
+    </div>
+    <div class="wizard-nav">
+      <button class="btn btn-ghost" onclick="goToStep(2)">← Back</button>
+      <button class="btn btn-primary" onclick="goToStep(4)">Show My Recipes →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: Results -->
+  <div class="wizard-panel" id="panel4">
+    <div class="panel-title">Here's what you can make right now</div>
+    <p class="panel-sub" id="resultsSub"></p>
+    <div id="resultsGrid"></div>
+    <div class="wizard-nav">
+      <button class="btn btn-ghost" onclick="goToStep(1)">← Start Over With New Ingredients</button>
+      <span></span>
+    </div>
+  </div>
+</div>
+
+<div class="disclaimer">
+  Only recipes where you have 100% of the needed ingredients are shown — no partial matches. Common pantry staples (salt, pepper, olive oil, water, sugar) are assumed available and don't block a match, but they still show their exact amount when you open a recipe. All recipes are tagged to standard kosher practice (no meat-and-dairy combinations, no pork or shellfish), but this is a starting point, not a substitute for checking specific products, hechshers, and your own rabbinic guidance. The ingredient list covers common, widely-used ingredients rather than literally every ingredient that exists worldwide. Accounts on this page are a demo: signing in with Google isn't wired to a real Google account (that requires a registered backend), and username/password accounts plus your saved meal history live only in this browser tab's memory — they reset when you reload the page.
+</div>
+
+<footer>TASTY RECIPES · KOSHER COOKING REFERENCE · NOT A SUBSTITUTE FOR RABBINIC GUIDANCE ON KASHRUT</footer>
+
+<!-- Recipe detail modal -->
+<div class="modal-overlay" id="recipeModalOverlay" onclick="if(event.target===this)closeRecipeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeRecipeModal()">✕</button>
+    <div class="modal-head">
+      <div class="modal-icon" id="rmIcon"></div>
+      <div>
+        <div class="recipe-badges" id="rmBadges"></div>
+        <div class="modal-title" id="rmTitle"></div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <p id="rmDesc" style="color:var(--text-dim); font-size:14px; line-height:1.6; margin-top:0;"></p>
+      <div class="modal-section-title">Ingredients &amp; Amounts (serves 4, unless noted)</div>
+      <ul class="ing-list" id="rmIngredients"></ul>
+      <div class="modal-section-title">Steps</div>
+      <ol class="steps-list" id="rmSteps"></ol>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="saveCurrentRecipeToHistory()">Save to My Meals</button>
+      <button class="btn btn-ghost" onclick="closeRecipeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Auth modal -->
+<div class="modal-overlay" id="authModalOverlay" onclick="if(event.target===this)closeAuthModal()">
+  <div class="modal" style="max-width:420px;">
+    <button class="modal-close" onclick="closeAuthModal()">✕</button>
+    <div class="modal-body" style="padding-top:32px;">
+      <div class="modal-title" style="margin-bottom:20px;">Sign In</div>
+      <button class="google-btn" onclick="handleGoogleClick()">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34.5 6 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/></svg>
+        Sign in with Google
+      </button>
+      <div class="auth-note">Google sign-in here is a placeholder — a real one needs a registered app and backend, so this button explains that instead of faking a login. Use username &amp; password below for the working demo.</div>
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tabLogin" onclick="setAuthTab('login')">Log In</div>
+        <div class="auth-tab" id="tabSignup" onclick="setAuthTab('signup')">Sign Up</div>
+      </div>
+      <div class="auth-field"><label>Username</label><input type="text" id="authUsername" placeholder="e.g. chef_dana"></div>
+      <div class="auth-field"><label>Password</label><input type="password" id="authPassword" placeholder="••••••••"></div>
+      <div class="auth-error" id="authError"></div>
+      <button class="btn btn-primary" style="width:100%;" id="authSubmitBtn" onclick="handleAuthSubmit()">Log In</button>
+      <div class="auth-note" style="margin-top:14px;margin-bottom:0;">Demo only: this account and password live in this browser tab's memory for this session — not a real, secure, or persistent account system.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Meal history modal -->
+<div class="modal-overlay" id="historyModalOverlay" onclick="if(event.target===this)closeHistoryModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeHistoryModal()">✕</button>
+    <div class="modal-body" style="padding-top:32px;">
+      <div class="modal-title" style="margin-bottom:18px;">My Meals</div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= DATA ================= */
+const INGREDIENTS = [
+  {cat:"Proteins", items:["Eggs","Chicken","Chicken Thighs","Chicken Breast","Ground Beef","Ground Turkey","Beef Brisket","Beef Steak","Beef Ribs","Ground Lamb","Duck Breast","Turkey","Salmon","Tuna","Whitefish","Cod","Halibut","Smoked Salmon","Tofu","Chickpeas","Lentils","Black Beans","Kidney Beans","Quinoa"]},
+  {cat:"Dairy", items:["Milk","Cheese","Feta Cheese","Cream Cheese","Mozzarella","Parmesan","Ricotta Cheese","Labneh","Butter","Yogurt","Sour Cream","Cottage Cheese"]},
+  {cat:"Vegetables", items:["Tomato","Onion","Garlic","Bell Pepper","Cucumber","Zucchini","Eggplant","Carrot","Potato","Sweet Potato","Spinach","Kale","Lettuce","Cabbage","Broccoli","Cauliflower","Mushroom","Corn","Peas","Green Beans","Celery","Beet","Radish","Pumpkin","Butternut Squash","Acorn Squash","Turnip","Parsnip","Avocado","Olives","Leek","Shallot","Scallion","Fennel","Asparagus","Brussels Sprouts","Okra","Jalapeño","Poblano Pepper","Arugula","Watercress","Bok Choy","Snow Peas","Radicchio"]},
+  {cat:"Fruits", items:["Apple","Banana","Orange","Lemon","Lime","Strawberry","Blueberry","Mango","Pineapple","Grape","Pomegranate","Fig","Dates","Watermelon","Peach","Pear","Raisins","Cherries","Apricot","Kiwi","Plum","Cranberries","Clementine","Nectarine"]},
+  {cat:"Grains & Starches", items:["Rice","Wild Rice","Pasta","Egg Noodles","Bread","Rye Bread","Challah","Naan","Flour","Cornmeal","Oats","Couscous","Bulgur","Matzah","Tortilla","Pita","Bagel","Breadcrumbs","Panko","Barley","Farro","Phyllo Dough","Puff Pastry"]},
+  {cat:"Herbs & Spices", items:["Paprika","Smoked Paprika","Cumin","Cinnamon","Turmeric","Chili Powder","Black Pepper","Salt","Oregano","Basil","Thyme","Rosemary","Parsley","Cilantro","Dill","Mint","Za'atar","Sumac","Cayenne Pepper","Curry Powder","Garam Masala","Nutmeg","Ginger","Chili Flakes","Bay Leaves","Cardamom","Allspice","Coriander Seeds","Fenugreek","Saffron","Star Anise","Fennel Seeds","Mustard Seeds","Herbes de Provence"]},
+  {cat:"Sauces & Condiments", items:["Tomato Sauce","Soy Sauce","Tahini","Hummus","Mayonnaise","Mustard","Ketchup","BBQ Sauce","Buffalo Sauce","Chimichurri","Olive Oil","Vinegar","Balsamic Vinegar","Red Wine Vinegar","Rice Vinegar","Sesame Oil","Honey","Maple Syrup","Agave Syrup","Corn Syrup","Molasses","Hot Sauce","Pesto","Harissa","Salsa","Silan (Date Syrup)","Pomegranate Molasses"]},
+  {cat:"Nuts, Seeds & Baking", items:["Almonds","Almond Flour","Walnuts","Pistachios","Pine Nuts","Pecans","Hazelnuts","Macadamia Nuts","Sesame Seeds","Sunflower Seeds","Peanut Butter","Cashews","Almond Milk","Coconut Milk","Coconut Flakes","Graham Crackers","Sugar","Brown Sugar","Powdered Sugar","Vanilla Sugar","Vanilla Extract","Baking Powder","Baking Soda","Cornstarch","Yeast","Chocolate Chips","Cocoa Powder","Coconut"]},
+];
+const STAPLES = ["salt","black pepper","olive oil","water","sugar"];
+
+/* Each recipe's ingredients are {name, amount} — amount always shown, even for staples. */
+const RECIPES = [
+  {id:1,name:"Shakshuka",icon:"🍳",kosherType:"pareve",spice:"medium",kid:true,mealTypes:["breakfast","lunch","dinner"],time:"25 min",desc:"Eggs gently poached in a spiced tomato and pepper sauce — a classic Israeli breakfast that works any time of day.",
+    ingredients:[{name:"Eggs",amount:"5 large"},{name:"Tomato",amount:"3 medium, diced"},{name:"Tomato Sauce",amount:"1 cup"},{name:"Bell Pepper",amount:"1, diced"},{name:"Onion",amount:"1 medium, diced"},{name:"Garlic",amount:"3 cloves, minced"},{name:"Paprika",amount:"1 tbsp"},{name:"Cumin",amount:"1 tsp"},{name:"Olive Oil",amount:"2 tbsp"}],
+    steps:["Saute chopped onion and bell pepper in olive oil until soft.","Add garlic, paprika, and cumin; cook 1 minute until fragrant.","Pour in tomato and tomato sauce, simmer 10 minutes until thickened.","Make 5 small wells in the sauce and crack in the eggs.","Cover and cook until egg whites are set but yolks are still soft, about 6-8 minutes.","Serve straight from the pan with bread for dipping."]},
+  {id:2,name:"Israeli Breakfast Spread",icon:"🥗",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["breakfast"],time:"15 min",desc:"A fresh, colorful spread of chopped salad, soft cheese, and eggs — the way breakfast is done across Israel.",
+    ingredients:[{name:"Eggs",amount:"4 large"},{name:"Cucumber",amount:"2, diced"},{name:"Tomato",amount:"2, diced"},{name:"Feta Cheese",amount:"1/2 cup crumbled"},{name:"Olives",amount:"1/4 cup"},{name:"Bread",amount:"4 slices"},{name:"Hummus",amount:"1/2 cup"}],
+    steps:["Boil or fry the eggs to your liking.","Finely dice cucumber and tomato and toss with a little olive oil and salt.","Arrange the chopped salad, feta, olives, and hummus around the eggs.","Serve with warm bread."]},
+  {id:3,name:"Classic French Toast",icon:"🍞",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["breakfast"],time:"15 min",desc:"Thick slices of bread soaked in a sweet cinnamon-egg batter and pan-fried until golden.",
+    ingredients:[{name:"Bread",amount:"8 thick slices"},{name:"Eggs",amount:"3 large"},{name:"Milk",amount:"1/2 cup"},{name:"Cinnamon",amount:"1 tsp"},{name:"Maple Syrup",amount:"1/4 cup, for serving"},{name:"Butter",amount:"2 tbsp"}],
+    steps:["Whisk eggs, milk, and cinnamon together in a shallow bowl.","Dip bread slices in the mixture, coating both sides.","Melt butter in a pan over medium heat and fry slices until golden on each side.","Serve warm with maple syrup."]},
+  {id:4,name:"Fluffy Pancakes",icon:"🥞",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["breakfast"],time:"20 min",desc:"Soft, fluffy pancakes from scratch — a weekend breakfast favorite for kids and adults alike.",
+    ingredients:[{name:"Flour",amount:"1 1/2 cups"},{name:"Eggs",amount:"2 large"},{name:"Milk",amount:"1 1/4 cups"},{name:"Sugar",amount:"2 tbsp"},{name:"Baking Powder",amount:"1 tbsp"},{name:"Butter",amount:"2 tbsp, melted"}],
+    steps:["Whisk flour, sugar, and baking powder together.","In a separate bowl, whisk eggs and milk, then combine with the dry ingredients.","Melt a little butter in a pan and pour small rounds of batter.","Flip once bubbles form on the surface, cook until golden on both sides."]},
+  {id:5,name:"Veggie Omelette",icon:"🍳",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["breakfast","lunch"],time:"12 min",desc:"A simple, protein-packed omelette loaded with vegetables and melted cheese.",
+    ingredients:[{name:"Eggs",amount:"3 large"},{name:"Cheese",amount:"1/2 cup shredded"},{name:"Bell Pepper",amount:"1/2, diced"},{name:"Onion",amount:"1/4, diced"},{name:"Spinach",amount:"1 cup"},{name:"Mushroom",amount:"1/2 cup sliced"}],
+    steps:["Whisk the eggs with a pinch of salt.","Saute diced pepper, onion, and mushroom until soft, then add spinach until wilted.","Pour in the eggs and let set slightly, then sprinkle cheese over half.","Fold the omelette over and cook until the eggs are fully set."]},
+  {id:6,name:"Honey Almond Overnight Oats",icon:"🥣",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["breakfast","snack"],time:"5 min + overnight",desc:"No-cook oats that soak overnight into a creamy, naturally sweet breakfast.",
+    ingredients:[{name:"Oats",amount:"1 cup"},{name:"Milk",amount:"1 cup"},{name:"Banana",amount:"1, sliced"},{name:"Honey",amount:"2 tbsp"},{name:"Almonds",amount:"1/4 cup, sliced"}],
+    steps:["Combine oats and milk in a jar.","Mash in half the banana and stir in honey.","Refrigerate overnight.","Top with sliced banana and almonds before serving."]},
+  {id:7,name:"Avocado Toast",icon:"🥑",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["breakfast","snack","lunch"],time:"8 min",desc:"Crushed avocado on warm toast with a bright squeeze of lemon and a touch of heat.",
+    ingredients:[{name:"Bread",amount:"4 slices"},{name:"Avocado",amount:"2, ripe"},{name:"Lemon",amount:"1/2, juiced"},{name:"Salt",amount:"1/4 tsp"},{name:"Chili Flakes",amount:"1/4 tsp"},{name:"Tomato",amount:"1, sliced"}],
+    steps:["Toast the bread until crisp.","Mash the avocado with lemon juice and salt.","Spread over the toast and top with sliced tomato.","Finish with a pinch of chili flakes."]},
+  {id:8,name:"Beef Breakfast Burrito",icon:"🌯",kosherType:"meat",spice:"medium",kid:true,mealTypes:["breakfast","lunch"],time:"20 min",desc:"A hearty, portable breakfast wrap with seasoned beef, egg, and fresh veggies.",
+    ingredients:[{name:"Ground Beef",amount:"1/2 lb"},{name:"Eggs",amount:"4 large"},{name:"Tortilla",amount:"4 large"},{name:"Bell Pepper",amount:"1, diced"},{name:"Onion",amount:"1/2, diced"},{name:"Avocado",amount:"1, sliced"},{name:"Salsa",amount:"1/2 cup"},{name:"Cumin",amount:"1 tsp"},{name:"Paprika",amount:"1 tsp"}],
+    steps:["Brown the ground beef with cumin and paprika.","Scramble the eggs separately and set aside.","Saute pepper and onion until soft.","Fill each tortilla with beef, egg, veggies, avocado, and salsa, then roll up."]},
+  {id:9,name:"Matzah Brei",icon:"🍽️",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["breakfast"],time:"10 min",desc:"A Passover classic — matzah soaked in egg and pan-fried until crisp at the edges.",
+    ingredients:[{name:"Matzah",amount:"3 sheets"},{name:"Eggs",amount:"4 large"},{name:"Butter",amount:"2 tbsp"},{name:"Cinnamon",amount:"1/2 tsp"},{name:"Sugar",amount:"2 tbsp"}],
+    steps:["Break matzah into pieces and soak briefly in water, then drain well.","Whisk eggs and mix in the soaked matzah.","Melt butter in a pan and cook the mixture, stirring, until eggs are set.","Sprinkle with cinnamon and sugar and serve warm."]},
+  {id:10,name:"Israeli Salad",icon:"🥙",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["lunch","dinner","snack"],time:"10 min",desc:"Finely diced tomato and cucumber tossed with lemon, olive oil, and parsley.",
+    ingredients:[{name:"Tomato",amount:"3 medium"},{name:"Cucumber",amount:"2"},{name:"Onion",amount:"1/4, minced"},{name:"Lemon",amount:"1, juiced"},{name:"Olive Oil",amount:"2 tbsp"},{name:"Parsley",amount:"1/4 cup, chopped"}],
+    steps:["Dice the tomato, cucumber, and onion very finely.","Toss with lemon juice, olive oil, and chopped parsley.","Season with salt and serve chilled."]},
+  {id:11,name:"Falafel Wrap",icon:"🧆",kosherType:"pareve",spice:"medium",kid:true,mealTypes:["lunch","dinner"],time:"35 min",desc:"Crisp, spiced chickpea patties wrapped in warm pita with tahini and fresh salad.",
+    ingredients:[{name:"Chickpeas",amount:"1 can (15 oz)"},{name:"Garlic",amount:"2 cloves"},{name:"Cumin",amount:"1 tsp"},{name:"Parsley",amount:"1/4 cup"},{name:"Pita",amount:"4"},{name:"Tahini",amount:"1/4 cup"},{name:"Lettuce",amount:"1 cup, shredded"},{name:"Tomato",amount:"1, diced"},{name:"Olive Oil",amount:"3 tbsp, for frying"}],
+    steps:["Blend chickpeas, garlic, cumin, and parsley into a coarse paste.","Form into small patties.","Pan-fry in olive oil until golden and crisp on each side.","Stuff into warm pita with lettuce, tomato, and a drizzle of tahini."]},
+  {id:12,name:"Hummus & Veggie Platter",icon:"🥕",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["lunch","snack"],time:"10 min",desc:"Creamy hummus surrounded by crunchy fresh vegetables — perfect as a light lunch or shared snack.",
+    ingredients:[{name:"Chickpeas",amount:"1 can (15 oz)"},{name:"Tahini",amount:"1/4 cup"},{name:"Lemon",amount:"1, juiced"},{name:"Garlic",amount:"2 cloves"},{name:"Carrot",amount:"2, sliced into sticks"},{name:"Cucumber",amount:"1, sliced into sticks"},{name:"Bell Pepper",amount:"1, sliced"},{name:"Olive Oil",amount:"2 tbsp"}],
+    steps:["Blend chickpeas, tahini, lemon juice, and garlic until smooth, adding water as needed.","Spread onto a plate and drizzle with olive oil.","Slice carrot, cucumber, and pepper into sticks and arrange around the hummus."]},
+  {id:13,name:"Grilled Chicken Salad",icon:"🥗",kosherType:"meat",spice:"mild",kid:true,mealTypes:["lunch","dinner"],time:"25 min",desc:"Grilled chicken over crisp greens with a bright lemon dressing.",
+    ingredients:[{name:"Chicken Breast",amount:"2, boneless"},{name:"Lettuce",amount:"4 cups, chopped"},{name:"Bread",amount:"2 slices, cubed"},{name:"Lemon",amount:"1, juiced"},{name:"Olive Oil",amount:"3 tbsp"},{name:"Garlic",amount:"1 clove"}],
+    steps:["Season chicken with salt, pepper, and garlic, then grill or pan-sear until cooked through.","Toast bread cubes for croutons.","Toss lettuce with lemon juice and olive oil.","Slice the chicken and place over the salad with croutons."]},
+  {id:14,name:"Tuna Salad Sandwich",icon:"🥪",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["lunch","snack"],time:"10 min",desc:"A quick, classic tuna salad with celery and a squeeze of lemon between two slices of bread.",
+    ingredients:[{name:"Tuna",amount:"2 cans (5 oz each)"},{name:"Mayonnaise",amount:"1/4 cup"},{name:"Celery",amount:"1 stalk, diced"},{name:"Bread",amount:"4 slices"},{name:"Lemon",amount:"1/2, juiced"},{name:"Dill",amount:"1 tbsp, chopped"}],
+    steps:["Mix tuna with mayonnaise, diced celery, lemon juice, and chopped dill.","Season to taste.","Spread generously between slices of bread."]},
+  {id:15,name:"Egg Salad Sandwich",icon:"🥪",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["lunch","snack"],time:"15 min",desc:"Creamy chopped egg salad with a touch of mustard, perfect between bread or in a wrap.",
+    ingredients:[{name:"Eggs",amount:"6 large"},{name:"Mayonnaise",amount:"3 tbsp"},{name:"Mustard",amount:"1 tsp"},{name:"Bread",amount:"4 slices"},{name:"Dill",amount:"1 tbsp, chopped"}],
+    steps:["Hard boil the eggs, cool, and chop.","Mix with mayonnaise, a small spoon of mustard, and chopped dill.","Spread onto bread and serve."]},
+  {id:16,name:"Quinoa Chickpea Salad",icon:"🥗",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["lunch","dinner"],time:"25 min",desc:"A protein-rich, refreshing salad of quinoa, chickpeas, and herbs in a lemon dressing.",
+    ingredients:[{name:"Quinoa",amount:"1 cup, uncooked"},{name:"Chickpeas",amount:"1 can (15 oz)"},{name:"Cucumber",amount:"1, diced"},{name:"Tomato",amount:"1, diced"},{name:"Parsley",amount:"1/4 cup, chopped"},{name:"Lemon",amount:"1, juiced"},{name:"Olive Oil",amount:"3 tbsp"}],
+    steps:["Cook the quinoa according to package directions and let cool.","Dice cucumber and tomato.","Toss quinoa with chickpeas, vegetables, and chopped parsley.","Dress with lemon juice and olive oil."]},
+  {id:17,name:"Grilled Cheese & Tomato Soup",icon:"🧀",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["lunch","dinner"],time:"25 min",desc:"A golden, crisp grilled cheese sandwich alongside a warm bowl of tomato soup.",
+    ingredients:[{name:"Bread",amount:"4 slices"},{name:"Cheese",amount:"4 slices"},{name:"Butter",amount:"2 tbsp"},{name:"Tomato",amount:"2, chopped"},{name:"Tomato Sauce",amount:"2 cups"},{name:"Garlic",amount:"2 cloves"},{name:"Onion",amount:"1/2, chopped"}],
+    steps:["Saute onion and garlic, then add tomato and tomato sauce and simmer 15 minutes; blend smooth.","Butter the outside of two bread slices and fill with cheese.","Grill the sandwich in a pan until golden on both sides and the cheese melts.","Serve the sandwich alongside the soup."]},
+  {id:18,name:"Sabich Pita",icon:"🥙",kosherType:"pareve",spice:"medium",kid:true,mealTypes:["lunch","dinner"],time:"30 min",desc:"Fried eggplant, hard-boiled egg, and Israeli salad stuffed into pita with tahini.",
+    ingredients:[{name:"Pita",amount:"4"},{name:"Eggplant",amount:"1 large, sliced"},{name:"Eggs",amount:"4 large"},{name:"Hummus",amount:"1/2 cup"},{name:"Tahini",amount:"1/4 cup"},{name:"Tomato",amount:"1, diced"},{name:"Cucumber",amount:"1, diced"},{name:"Olive Oil",amount:"1/4 cup, for frying"}],
+    steps:["Slice eggplant and pan-fry in olive oil until soft and golden.","Hard boil the eggs and slice.","Dice tomato and cucumber for a quick salad.","Stuff pita with hummus, eggplant, egg, salad, and a drizzle of tahini."]},
+  {id:19,name:"Lentil Soup",icon:"🍲",kosherType:"pareve",spice:"medium",kid:true,mealTypes:["lunch","dinner"],time:"40 min",desc:"A warming, hearty soup of red lentils, carrots, and warm spices.",
+    ingredients:[{name:"Lentils",amount:"1 1/2 cups, dried"},{name:"Onion",amount:"1, diced"},{name:"Carrot",amount:"2, diced"},{name:"Celery",amount:"2 stalks, diced"},{name:"Cumin",amount:"1 tbsp"},{name:"Garlic",amount:"3 cloves"},{name:"Olive Oil",amount:"2 tbsp"},{name:"Water",amount:"6 cups"}],
+    steps:["Saute onion, carrot, and celery in olive oil until soft.","Add garlic and cumin, cook 1 minute.","Add lentils and water, simmer 25-30 minutes until lentils are tender.","Blend partially or fully for a smoother soup, if desired."]},
+  {id:20,name:"Classic Roast Chicken",icon:"🍗",kosherType:"meat",spice:"mild",kid:true,mealTypes:["dinner"],time:"1 hr 20 min",desc:"A golden, garlicky roast chicken with crisp potatoes — a Shabbat and Sunday dinner staple.",
+    ingredients:[{name:"Chicken",amount:"1 whole (about 4 lb)"},{name:"Garlic",amount:"4 cloves, minced"},{name:"Paprika",amount:"1 tbsp"},{name:"Lemon",amount:"1, halved"},{name:"Olive Oil",amount:"3 tbsp"},{name:"Potato",amount:"6, quartered"}],
+    steps:["Rub the chicken all over with olive oil, minced garlic, paprika, salt, and pepper.","Stuff the cavity with lemon halves.","Arrange quartered potatoes around the chicken in a roasting pan.","Roast at 400°F (200°C) for about 1 hour 10 minutes, until the chicken is cooked through and golden."]},
+  {id:21,name:"Beef & Vegetable Stir-Fry",icon:"🥘",kosherType:"meat",spice:"medium",kid:true,mealTypes:["dinner"],time:"25 min",desc:"Quick-seared beef and crisp vegetables tossed in a savory soy-garlic sauce over rice.",
+    ingredients:[{name:"Ground Beef",amount:"1 lb"},{name:"Bell Pepper",amount:"2, sliced"},{name:"Broccoli",amount:"2 cups, florets"},{name:"Soy Sauce",amount:"3 tbsp"},{name:"Garlic",amount:"3 cloves"},{name:"Ginger",amount:"1 tbsp, minced"},{name:"Rice",amount:"1 1/2 cups, uncooked"}],
+    steps:["Cook rice according to package directions.","Sear the beef in a hot pan until browned, then set aside.","Stir-fry bell pepper and broccoli with garlic and ginger until crisp-tender.","Return the beef to the pan, add soy sauce, toss together, and serve over rice."]},
+  {id:22,name:"Kosher Beef Chili",icon:"🌶️",kosherType:"meat",spice:"spicy",kid:false,mealTypes:["dinner"],time:"45 min",desc:"A rich, warming chili loaded with beef, beans, and bold spice.",
+    ingredients:[{name:"Ground Beef",amount:"1 1/2 lb"},{name:"Kidney Beans",amount:"1 can (15 oz)"},{name:"Black Beans",amount:"1 can (15 oz)"},{name:"Tomato Sauce",amount:"2 cups"},{name:"Chili Powder",amount:"2 tbsp"},{name:"Cumin",amount:"1 tbsp"},{name:"Bell Pepper",amount:"1, diced"},{name:"Onion",amount:"1, diced"}],
+    steps:["Brown the ground beef with diced onion and bell pepper.","Stir in chili powder and cumin, cook 1 minute.","Add tomato sauce and beans, simmer 25-30 minutes, stirring occasionally.","Adjust seasoning and serve hot."]},
+  {id:23,name:"Chicken Shawarma Bowl",icon:"🍛",kosherType:"meat",spice:"medium",kid:true,mealTypes:["dinner","lunch"],time:"35 min",desc:"Spiced roasted chicken over rice with tahini, tomato, and cucumber.",
+    ingredients:[{name:"Chicken Thighs",amount:"6, boneless"},{name:"Rice",amount:"1 1/2 cups, uncooked"},{name:"Cucumber",amount:"1, diced"},{name:"Tomato",amount:"1, diced"},{name:"Tahini",amount:"1/4 cup"},{name:"Cumin",amount:"1 tbsp"},{name:"Paprika",amount:"1 tbsp"},{name:"Garlic",amount:"3 cloves"}],
+    steps:["Toss chicken with cumin, paprika, garlic, salt, and a little oil.","Roast or pan-sear until cooked through and slightly charred.","Cook rice and dice cucumber and tomato.","Assemble bowls with rice, chicken, vegetables, and a drizzle of tahini."]},
+  {id:24,name:"Stuffed Bell Peppers",icon:"🫑",kosherType:"meat",spice:"mild",kid:true,mealTypes:["dinner"],time:"50 min",desc:"Bell peppers filled with a savory beef and rice mixture, baked until tender.",
+    ingredients:[{name:"Bell Pepper",amount:"6, tops cut off"},{name:"Ground Beef",amount:"1 lb"},{name:"Rice",amount:"1 cup, cooked"},{name:"Tomato Sauce",amount:"2 cups"},{name:"Onion",amount:"1, diced"},{name:"Garlic",amount:"2 cloves"}],
+    steps:["Cook rice and mix with browned ground beef, sauteed onion and garlic, and half the tomato sauce.","Cut tops off the peppers and remove seeds.","Fill peppers with the beef and rice mixture.","Top with remaining tomato sauce and bake at 375°F (190°C) for about 30 minutes."]},
+  {id:25,name:"Vegetable Ratatouille",icon:"🍆",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["dinner","lunch"],time:"45 min",desc:"A slow-simmered medley of eggplant, zucchini, and tomato in fragrant herbs.",
+    ingredients:[{name:"Eggplant",amount:"1 large, diced"},{name:"Zucchini",amount:"2, diced"},{name:"Tomato",amount:"3, diced"},{name:"Bell Pepper",amount:"1, diced"},{name:"Onion",amount:"1, diced"},{name:"Garlic",amount:"3 cloves"},{name:"Thyme",amount:"1 tsp"},{name:"Olive Oil",amount:"3 tbsp"}],
+    steps:["Dice all the vegetables into even pieces.","Saute onion and garlic in olive oil until fragrant.","Add the remaining vegetables and thyme, cover, and simmer 30 minutes, stirring occasionally.","Season to taste and serve warm."]},
+  {id:26,name:"Salmon with Roasted Vegetables",icon:"🐟",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["dinner"],time:"30 min",desc:"Flaky roasted salmon alongside caramelized sweet potato and broccoli.",
+    ingredients:[{name:"Salmon",amount:"4 fillets"},{name:"Sweet Potato",amount:"2, cubed"},{name:"Broccoli",amount:"2 cups, florets"},{name:"Lemon",amount:"1"},{name:"Olive Oil",amount:"3 tbsp"},{name:"Garlic",amount:"3 cloves"}],
+    steps:["Toss cubed sweet potato with olive oil and roast at 400°F (200°C) for 15 minutes.","Add broccoli and salmon fillets to the pan, drizzle with olive oil, garlic, and lemon.","Roast another 12-15 minutes until the salmon flakes easily.","Serve with extra lemon wedges."]},
+  {id:27,name:"Beef Kebabs",icon:"🍢",kosherType:"meat",spice:"medium",kid:true,mealTypes:["dinner"],time:"30 min",desc:"Grilled spiced beef skewers with onion and fresh parsley.",
+    ingredients:[{name:"Ground Beef",amount:"1 lb"},{name:"Onion",amount:"1, grated"},{name:"Parsley",amount:"1/4 cup, chopped"},{name:"Cumin",amount:"1 tsp"},{name:"Paprika",amount:"1 tsp"},{name:"Garlic",amount:"2 cloves"}],
+    steps:["Mix ground beef with grated onion, chopped parsley, cumin, paprika, and garlic.","Shape into skewers or patties.","Grill or pan-sear until cooked through, turning occasionally.","Serve with extra parsley and pita or rice on the side."]},
+  {id:28,name:"Veggie & Tofu Stir-Fry",icon:"🥢",kosherType:"pareve",spice:"medium",kid:true,mealTypes:["dinner","lunch"],time:"25 min",desc:"Crispy tofu and colorful vegetables tossed in a savory ginger-soy sauce.",
+    ingredients:[{name:"Tofu",amount:"14 oz block"},{name:"Broccoli",amount:"2 cups, florets"},{name:"Bell Pepper",amount:"1, sliced"},{name:"Soy Sauce",amount:"3 tbsp"},{name:"Garlic",amount:"3 cloves"},{name:"Ginger",amount:"1 tbsp, minced"},{name:"Rice",amount:"1 1/2 cups, uncooked"}],
+    steps:["Press and cube the tofu, then pan-fry until golden on all sides.","Stir-fry broccoli and bell pepper with garlic and ginger.","Return tofu to the pan, add soy sauce, and toss everything together.","Serve over rice."]},
+  {id:29,name:"Classic Beef Brisket",icon:"🍖",kosherType:"meat",spice:"mild",kid:true,mealTypes:["dinner"],time:"3 hr",desc:"A slow-braised, fork-tender brisket in a rich onion and tomato gravy — a holiday table classic.",
+    ingredients:[{name:"Beef Brisket",amount:"3 lb"},{name:"Onion",amount:"2, sliced"},{name:"Carrot",amount:"3, sliced"},{name:"Garlic",amount:"4 cloves"},{name:"Tomato Sauce",amount:"2 cups"}],
+    steps:["Sear the brisket on all sides in a hot pot, then set aside.","Saute onion, carrot, and garlic until softened.","Return the brisket to the pot, add tomato sauce and enough water to partially cover.","Cover and braise at 325°F (165°C) for about 2.5-3 hours until fork-tender."]},
+  {id:30,name:"Chicken Schnitzel",icon:"🍗",kosherType:"meat",spice:"mild",kid:true,mealTypes:["dinner","lunch"],time:"30 min",desc:"Crispy breaded chicken cutlets, golden and crunchy — a family dinner favorite.",
+    ingredients:[{name:"Chicken Breast",amount:"4, pounded thin"},{name:"Breadcrumbs",amount:"1 1/2 cups"},{name:"Eggs",amount:"2 large"},{name:"Flour",amount:"1/2 cup"},{name:"Lemon",amount:"1, cut into wedges"}],
+    steps:["Pound chicken breasts thin between two sheets of plastic wrap.","Set up a dredging station: flour, beaten egg, then breadcrumbs.","Coat each cutlet in flour, egg, then breadcrumbs.","Pan-fry in oil until golden and cooked through, about 3-4 minutes per side. Serve with lemon wedges."]},
+  {id:31,name:"Baked Mac and Cheese",icon:"🧀",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["dinner","lunch"],time:"35 min",desc:"Creamy, cheesy baked pasta with a golden top — total comfort food.",
+    ingredients:[{name:"Pasta",amount:"1 lb"},{name:"Cheese",amount:"3 cups, shredded"},{name:"Milk",amount:"2 cups"},{name:"Butter",amount:"3 tbsp"},{name:"Flour",amount:"3 tbsp"}],
+    steps:["Cook the pasta until just al dente.","Melt butter, whisk in flour, then slowly add milk to make a smooth sauce.","Stir in most of the cheese until melted.","Combine with the pasta, top with remaining cheese, and bake at 375°F (190°C) for 15-20 minutes."]},
+  {id:32,name:"Pasta Marinara",icon:"🍝",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["dinner","lunch"],time:"25 min",desc:"A simple, bright tomato and garlic pasta that comes together in under half an hour.",
+    ingredients:[{name:"Pasta",amount:"1 lb"},{name:"Tomato Sauce",amount:"3 cups"},{name:"Garlic",amount:"4 cloves"},{name:"Basil",amount:"1/4 cup, fresh"},{name:"Olive Oil",amount:"3 tbsp"}],
+    steps:["Cook pasta according to package directions.","Saute garlic in olive oil until fragrant, being careful not to burn it.","Add tomato sauce and simmer 10 minutes.","Toss with the cooked pasta and fresh basil."]},
+  {id:33,name:"Spinach and Feta Bake",icon:"🥬",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["dinner","lunch"],time:"40 min",desc:"A savory baked casserole of spinach, egg, and salty feta cheese.",
+    ingredients:[{name:"Spinach",amount:"4 cups"},{name:"Feta Cheese",amount:"1 cup, crumbled"},{name:"Eggs",amount:"4 large"},{name:"Flour",amount:"2 tbsp"},{name:"Onion",amount:"1/2, diced"},{name:"Olive Oil",amount:"2 tbsp"}],
+    steps:["Saute spinach and onion in olive oil until wilted, then let cool slightly.","Whisk eggs with a spoon of flour and crumbled feta.","Fold in the spinach mixture and pour into a greased baking dish.","Bake at 375°F (190°C) for about 25 minutes until set and golden."]},
+  {id:34,name:"Guacamole & Chips",icon:"🥑",kosherType:"pareve",spice:"medium",kid:true,mealTypes:["snack"],time:"10 min",desc:"Fresh, chunky guacamole with lime and cilantro — always a crowd favorite.",
+    ingredients:[{name:"Avocado",amount:"3, ripe"},{name:"Lime",amount:"1, juiced"},{name:"Tomato",amount:"1, diced"},{name:"Onion",amount:"1/4, minced"},{name:"Cilantro",amount:"2 tbsp, chopped"}],
+    steps:["Mash the avocado to your preferred texture.","Stir in lime juice, diced tomato, finely chopped onion, and cilantro.","Season with salt and serve with tortilla chips."]},
+  {id:35,name:"Roasted Chickpeas",icon:"🫘",kosherType:"pareve",spice:"medium",kid:true,mealTypes:["snack"],time:"30 min",desc:"Crunchy, spiced roasted chickpeas — a satisfying, protein-rich snack.",
+    ingredients:[{name:"Chickpeas",amount:"2 cans (15 oz each)"},{name:"Paprika",amount:"1 tsp"},{name:"Cumin",amount:"1 tsp"},{name:"Olive Oil",amount:"2 tbsp"}],
+    steps:["Pat chickpeas dry and toss with olive oil, paprika, and cumin.","Spread on a baking sheet in a single layer.","Roast at 400°F (200°C) for 25-30 minutes, shaking the pan halfway, until crisp."]},
+  {id:36,name:"Sweet Potato Fries",icon:"🍟",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["snack","dinner"],time:"35 min",desc:"Crispy-edged baked sweet potato fries with a hint of paprika.",
+    ingredients:[{name:"Sweet Potato",amount:"3, cut into strips"},{name:"Olive Oil",amount:"3 tbsp"},{name:"Paprika",amount:"1 tsp"}],
+    steps:["Cut sweet potatoes into even strips.","Toss with olive oil, paprika, and salt.","Spread in a single layer on a baking sheet.","Bake at 425°F (220°C) for about 25-30 minutes, flipping halfway, until crisp."]},
+  {id:37,name:"Peanut Butter Energy Bites",icon:"🍪",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["snack"],time:"15 min",desc:"No-bake oat and peanut butter bites, sweetened with honey — great for lunchboxes.",
+    ingredients:[{name:"Oats",amount:"1 cup"},{name:"Honey",amount:"1/3 cup"},{name:"Peanut Butter",amount:"1/2 cup"},{name:"Chocolate Chips",amount:"1/3 cup"},{name:"Walnuts",amount:"1/4 cup, chopped"}],
+    steps:["Mix oats, peanut butter, and honey until well combined.","Fold in chocolate chips and chopped walnuts.","Roll into small balls.","Refrigerate for at least 20 minutes to firm up."]},
+  {id:38,name:"Apple Honey Cake",icon:"🍰",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["dessert","breakfast"],time:"1 hr",desc:"A moist, spiced honey cake studded with apple — a Rosh Hashanah favorite.",
+    ingredients:[{name:"Flour",amount:"2 cups"},{name:"Sugar",amount:"1 cup"},{name:"Eggs",amount:"3 large"},{name:"Apple",amount:"2, diced"},{name:"Honey",amount:"3/4 cup"},{name:"Cinnamon",amount:"1 tsp"},{name:"Baking Powder",amount:"2 tsp"}],
+    steps:["Whisk eggs, sugar, and honey together until smooth.","Fold in flour, baking powder, and cinnamon.","Fold in diced apple.","Pour into a greased pan and bake at 350°F (175°C) for about 45-50 minutes."]},
+  {id:39,name:"Cream Cheese Rugelach",icon:"🥐",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["dessert","snack"],time:"1 hr 30 min",desc:"Flaky, rolled pastries filled with cinnamon, walnuts, and chocolate chips.",
+    ingredients:[{name:"Flour",amount:"2 cups"},{name:"Cream Cheese",amount:"8 oz"},{name:"Butter",amount:"1 cup"},{name:"Sugar",amount:"1/3 cup"},{name:"Cinnamon",amount:"1 tbsp"},{name:"Walnuts",amount:"1/2 cup, chopped"},{name:"Chocolate Chips",amount:"1/2 cup"}],
+    steps:["Combine flour, cream cheese, and butter into a soft dough; chill 1 hour.","Roll dough into circles and sprinkle with sugar, cinnamon, walnuts, and chocolate chips.","Cut into wedges and roll each one up from the wide end.","Bake at 350°F (175°C) for about 18-20 minutes until golden."]},
+  {id:40,name:"Fresh Fruit Salad",icon:"🍓",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["dessert","breakfast","snack"],time:"10 min",desc:"A bright, refreshing mix of seasonal fruit with a touch of honey and lemon.",
+    ingredients:[{name:"Apple",amount:"1, diced"},{name:"Banana",amount:"1, sliced"},{name:"Orange",amount:"1, segmented"},{name:"Strawberry",amount:"1 cup, halved"},{name:"Grape",amount:"1 cup"},{name:"Honey",amount:"2 tbsp"},{name:"Lemon",amount:"1/2, juiced"}],
+    steps:["Chop all the fruit into bite-sized pieces.","Toss gently with a little honey and fresh lemon juice.","Chill before serving."]},
+  {id:41,name:"Break-Fast Bagel Spread",icon:"🥯",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["breakfast-fast","breakfast"],time:"10 min",desc:"A classic break-the-fast spread of bagels, cream cheese, smoked salmon, and fresh vegetables.",
+    ingredients:[{name:"Bagel",amount:"4"},{name:"Cream Cheese",amount:"8 oz"},{name:"Cucumber",amount:"1, sliced"},{name:"Tomato",amount:"1, sliced"},{name:"Smoked Salmon",amount:"4 oz"}],
+    steps:["Slice and lightly toast the bagels.","Spread generously with cream cheese.","Top with smoked salmon, sliced cucumber, and tomato."]},
+  {id:42,name:"Honey-Glazed Roasted Carrots",icon:"🥕",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["dinner","snack"],time:"30 min",desc:"Sweet, caramelized roasted carrots with a honey glaze — a simple, elegant side.",
+    ingredients:[{name:"Carrot",amount:"6, sliced diagonally"},{name:"Honey",amount:"2 tbsp"},{name:"Olive Oil",amount:"2 tbsp"},{name:"Cinnamon",amount:"1/4 tsp"}],
+    steps:["Cut carrots into even pieces.","Toss with olive oil, honey, and a pinch of cinnamon.","Roast at 400°F (200°C) for 20-25 minutes, until tender and caramelized at the edges."]},
+  {id:43,name:"Chicken Thigh & Barley Soup",icon:"🍲",kosherType:"meat",spice:"mild",kid:true,mealTypes:["dinner","lunch"],time:"1 hr",desc:"A cozy, hearty soup with tender chicken and chewy barley in a savory broth.",
+    ingredients:[{name:"Chicken Thighs",amount:"4, bone-in"},{name:"Barley",amount:"3/4 cup"},{name:"Carrot",amount:"3, sliced"},{name:"Celery",amount:"2 stalks, sliced"},{name:"Onion",amount:"1, diced"},{name:"Garlic",amount:"3 cloves"},{name:"Thyme",amount:"1 tsp"},{name:"Bay Leaves",amount:"2"},{name:"Water",amount:"8 cups"}],
+    steps:["Saute onion, carrot, celery, and garlic in a large pot until softened.","Add chicken thighs, barley, thyme, bay leaves, and water.","Simmer covered for 45 minutes, until chicken is cooked through and barley is tender.","Remove bay leaves, shred the chicken, and return to the pot before serving."]},
+  {id:44,name:"Seared Beef Steak with Asparagus",icon:"🥩",kosherType:"meat",spice:"mild",kid:false,mealTypes:["dinner"],time:"25 min",desc:"A simple, elegant pan-seared steak with garlicky roasted asparagus.",
+    ingredients:[{name:"Beef Steak",amount:"2 (8 oz each)"},{name:"Asparagus",amount:"1 bunch, trimmed"},{name:"Garlic",amount:"3 cloves, minced"},{name:"Olive Oil",amount:"3 tbsp"},{name:"Black Pepper",amount:"1 tsp"}],
+    steps:["Season the steaks generously with salt and black pepper.","Sear in a hot pan with olive oil, about 3-4 minutes per side for medium.","Rest the steak for 5 minutes before slicing.","Meanwhile, roast asparagus with olive oil and garlic at 425°F (220°C) for 10-12 minutes."]},
+  {id:45,name:"Lamb Kofta",icon:"🍢",kosherType:"meat",spice:"medium",kid:true,mealTypes:["dinner"],time:"30 min",desc:"Spiced ground lamb skewers, grilled until juicy and lightly charred.",
+    ingredients:[{name:"Ground Lamb",amount:"1 lb"},{name:"Onion",amount:"1, grated"},{name:"Parsley",amount:"1/4 cup, chopped"},{name:"Cumin",amount:"1 tsp"},{name:"Paprika",amount:"1 tsp"},{name:"Garlic",amount:"2 cloves"}],
+    steps:["Mix ground lamb with grated onion, parsley, cumin, paprika, and garlic.","Shape into small logs around skewers.","Grill or pan-sear, turning occasionally, until cooked through.","Serve hot with pita or rice."]},
+  {id:46,name:"Pan-Seared Whitefish with Lemon",icon:"🐟",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["dinner","lunch"],time:"20 min",desc:"Delicate whitefish fillets pan-seared with garlic, lemon, and fresh parsley.",
+    ingredients:[{name:"Whitefish",amount:"4 fillets"},{name:"Lemon",amount:"1"},{name:"Garlic",amount:"3 cloves, minced"},{name:"Olive Oil",amount:"3 tbsp"},{name:"Parsley",amount:"2 tbsp, chopped"}],
+    steps:["Season the fish fillets with salt and pepper.","Sear in olive oil over medium-high heat, about 3-4 minutes per side.","Add garlic in the last minute of cooking.","Finish with a squeeze of lemon and chopped parsley."]},
+  {id:47,name:"Brussels Sprouts with Pomegranate",icon:"🥬",kosherType:"pareve",spice:"mild",kid:false,mealTypes:["dinner","snack"],time:"30 min",desc:"Roasted brussels sprouts finished with sweet-tart pomegranate and a balsamic drizzle.",
+    ingredients:[{name:"Brussels Sprouts",amount:"1 lb, halved"},{name:"Olive Oil",amount:"3 tbsp"},{name:"Pomegranate",amount:"1/2 cup, seeds"},{name:"Balsamic Vinegar",amount:"2 tbsp"}],
+    steps:["Toss halved brussels sprouts with olive oil, salt, and pepper.","Roast at 425°F (220°C) for 20-25 minutes, until crisp and caramelized.","Drizzle with balsamic vinegar.","Top with pomegranate seeds before serving."]},
+  {id:48,name:"Roasted Fennel and Leek",icon:"🧅",kosherType:"pareve",spice:"mild",kid:false,mealTypes:["dinner"],time:"35 min",desc:"Sweet roasted fennel and leek, a fragrant and elegant side dish.",
+    ingredients:[{name:"Fennel",amount:"1 bulb, sliced"},{name:"Leek",amount:"2, sliced"},{name:"Olive Oil",amount:"3 tbsp"},{name:"Thyme",amount:"1 tsp"}],
+    steps:["Slice fennel and leek into even pieces, washing leeks well.","Toss with olive oil, thyme, salt, and pepper.","Spread on a baking sheet.","Roast at 400°F (200°C) for about 25 minutes, until tender and golden at the edges."]},
+  {id:49,name:"Spicy Jalapeño Hummus",icon:"🌶️",kosherType:"pareve",spice:"spicy",kid:false,mealTypes:["snack","lunch"],time:"10 min",desc:"Classic hummus with a spicy kick from fresh jalapeño.",
+    ingredients:[{name:"Chickpeas",amount:"1 can (15 oz)"},{name:"Jalapeño",amount:"2, seeded"},{name:"Tahini",amount:"1/4 cup"},{name:"Lemon",amount:"1, juiced"},{name:"Garlic",amount:"2 cloves"}],
+    steps:["Combine chickpeas, jalapeño, tahini, lemon juice, and garlic in a food processor.","Blend until smooth, adding water as needed to loosen.","Season with salt to taste.","Serve with pita or vegetables."]},
+  {id:50,name:"Stuffed Zucchini Boats",icon:"🥒",kosherType:"meat",spice:"mild",kid:true,mealTypes:["dinner"],time:"45 min",desc:"Zucchini halves filled with seasoned beef and rice, baked until tender.",
+    ingredients:[{name:"Zucchini",amount:"4, halved lengthwise"},{name:"Ground Beef",amount:"1 lb"},{name:"Rice",amount:"1 cup, cooked"},{name:"Tomato Sauce",amount:"1 1/2 cups"},{name:"Onion",amount:"1, diced"},{name:"Garlic",amount:"2 cloves"}],
+    steps:["Scoop out the centers of the zucchini halves to make boats.","Brown the ground beef with onion and garlic, then mix with cooked rice and half the tomato sauce.","Fill the zucchini boats with the mixture.","Top with remaining tomato sauce and bake at 375°F (190°C) for 25-30 minutes."]},
+  {id:51,name:"Date and Walnut Energy Bars",icon:"🍫",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["snack","dessert"],time:"20 min",desc:"No-bake bars sweetened naturally with dates and date syrup.",
+    ingredients:[{name:"Dates",amount:"1 1/2 cups, pitted"},{name:"Walnuts",amount:"1 cup"},{name:"Oats",amount:"1/2 cup"},{name:"Silan (Date Syrup)",amount:"2 tbsp"},{name:"Cinnamon",amount:"1/2 tsp"}],
+    steps:["Pulse dates and walnuts in a food processor until finely chopped and sticky.","Add oats, silan, and cinnamon, and pulse until combined.","Press firmly into a lined pan.","Chill for at least 1 hour, then cut into bars."]},
+  {id:52,name:"Pomegranate Glazed Chicken Thighs",icon:"🍗",kosherType:"meat",spice:"mild",kid:true,mealTypes:["dinner"],time:"40 min",desc:"Crispy chicken thighs glazed with sweet-tart pomegranate molasses.",
+    ingredients:[{name:"Chicken Thighs",amount:"6, bone-in"},{name:"Pomegranate Molasses",amount:"3 tbsp"},{name:"Garlic",amount:"3 cloves, minced"},{name:"Olive Oil",amount:"2 tbsp"},{name:"Thyme",amount:"1 tsp"}],
+    steps:["Season chicken thighs with salt and pepper, then sear skin-side down in olive oil until crisp.","Flip and add garlic and thyme to the pan.","Brush generously with pomegranate molasses.","Finish in the oven at 400°F (200°C) for about 15-20 minutes, until cooked through."]},
+  {id:53,name:"Farro Salad with Roasted Vegetables",icon:"🥗",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["lunch","dinner"],time:"40 min",desc:"Nutty farro tossed with roasted zucchini and pepper in a lemony dressing.",
+    ingredients:[{name:"Farro",amount:"1 cup, uncooked"},{name:"Zucchini",amount:"1, diced"},{name:"Bell Pepper",amount:"1, diced"},{name:"Olive Oil",amount:"3 tbsp"},{name:"Lemon",amount:"1, juiced"},{name:"Parsley",amount:"1/4 cup, chopped"}],
+    steps:["Cook farro according to package directions and let cool slightly.","Toss zucchini and bell pepper with olive oil and roast at 425°F (220°C) for 15-20 minutes.","Combine farro with roasted vegetables and parsley.","Dress with lemon juice and remaining olive oil."]},
+  {id:54,name:"Coconut Rice Pudding",icon:"🍚",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["dessert"],time:"35 min",desc:"Creamy rice pudding made with coconut milk and warm cinnamon.",
+    ingredients:[{name:"Rice",amount:"1 cup, uncooked"},{name:"Coconut Milk",amount:"1 can (13.5 oz)"},{name:"Sugar",amount:"1/3 cup"},{name:"Cinnamon",amount:"1/2 tsp"},{name:"Coconut Flakes",amount:"2 tbsp, toasted"}],
+    steps:["Combine rice, coconut milk, sugar, and cinnamon in a pot.","Simmer gently, stirring often, for about 25-30 minutes, until thick and creamy.","Let cool slightly before serving.","Top with toasted coconut flakes."]},
+  {id:55,name:"Crispy Panko Chicken Tenders",icon:"🍗",kosherType:"meat",spice:"mild",kid:true,mealTypes:["dinner","lunch"],time:"30 min",desc:"Extra-crispy panko-crusted chicken tenders, a guaranteed kid favorite.",
+    ingredients:[{name:"Chicken Breast",amount:"1.5 lb, cut into strips"},{name:"Panko",amount:"1 1/2 cups"},{name:"Eggs",amount:"2 large"},{name:"Flour",amount:"1/2 cup"}],
+    steps:["Set up a dredging station: flour, beaten egg, then panko.","Coat each chicken strip in flour, egg, then panko.","Pan-fry or bake at 425°F (220°C) until golden and cooked through, about 15-18 minutes if baking.","Serve hot with your favorite dipping sauce."]},
+  {id:56,name:"Scallion Pancakes",icon:"🥞",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["snack","lunch"],time:"30 min",desc:"Crispy, flaky savory pancakes studded with fresh scallion.",
+    ingredients:[{name:"Flour",amount:"2 cups"},{name:"Scallion",amount:"4 stalks, chopped"},{name:"Sesame Oil",amount:"2 tbsp"},{name:"Water",amount:"3/4 cup, hot"}],
+    steps:["Mix flour with hot water to form a soft dough; knead briefly and rest 20 minutes.","Roll out thin, brush with sesame oil, and sprinkle with scallion.","Roll up into a log, coil, and flatten into a pancake.","Pan-fry in oil until golden and crisp on both sides."]},
+  {id:57,name:"Okra and Tomato Stew",icon:"🍲",kosherType:"pareve",spice:"medium",kid:false,mealTypes:["dinner","lunch"],time:"35 min",desc:"A comforting, garlicky stew of okra simmered in spiced tomato sauce.",
+    ingredients:[{name:"Okra",amount:"3 cups, trimmed"},{name:"Tomato",amount:"2, diced"},{name:"Tomato Sauce",amount:"1 1/2 cups"},{name:"Onion",amount:"1, diced"},{name:"Garlic",amount:"3 cloves"},{name:"Cumin",amount:"1 tsp"}],
+    steps:["Saute onion and garlic until softened.","Add okra and cook 5 minutes, stirring occasionally.","Stir in tomato, tomato sauce, and cumin.","Simmer covered for 20 minutes, until okra is tender."]},
+  {id:58,name:"Cardamom Spiced Rice Pilaf",icon:"🍚",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["dinner","lunch"],time:"30 min",desc:"Fragrant basmati rice pilaf with warm cardamom and allspice.",
+    ingredients:[{name:"Rice",amount:"1 1/2 cups, uncooked"},{name:"Cardamom",amount:"4 pods"},{name:"Allspice",amount:"1/2 tsp"},{name:"Onion",amount:"1/2, diced"},{name:"Olive Oil",amount:"2 tbsp"},{name:"Water",amount:"2 1/2 cups"}],
+    steps:["Saute onion in olive oil until translucent.","Add rice, cardamom, and allspice, stirring to coat for 1 minute.","Add water, bring to a boil, then cover and simmer 18 minutes.","Fluff with a fork before serving, discarding cardamom pods."]},
+  {id:59,name:"Shakshuka Verde",icon:"🍳",kosherType:"pareve",spice:"medium",kid:true,mealTypes:["breakfast","lunch"],time:"25 min",desc:"A green twist on shakshuka, with eggs poached in a garlicky spinach and herb sauce.",
+    ingredients:[{name:"Eggs",amount:"5 large"},{name:"Spinach",amount:"4 cups"},{name:"Kale",amount:"2 cups"},{name:"Poblano Pepper",amount:"1, diced"},{name:"Onion",amount:"1, diced"},{name:"Garlic",amount:"3 cloves"},{name:"Cumin",amount:"1 tsp"},{name:"Olive Oil",amount:"2 tbsp"}],
+    steps:["Saute onion and poblano in olive oil until soft.","Add garlic and cumin, then spinach and kale, cooking until wilted.","Blend half the mixture smooth, then return to the pan for a chunky-smooth sauce.","Make wells, crack in the eggs, cover, and cook 6-8 minutes until set."]},
+  {id:60,name:"Cheese Bourekas",icon:"🥐",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["breakfast","snack"],time:"40 min",desc:"Flaky puff pastry parcels filled with salty feta and egg.",
+    ingredients:[{name:"Puff Pastry",amount:"1 package"},{name:"Feta Cheese",amount:"1 cup, crumbled"},{name:"Eggs",amount:"2 large"},{name:"Sesame Seeds",amount:"2 tbsp"}],
+    steps:["Mix feta with one beaten egg.","Cut puff pastry into squares and spoon filling into the center of each.","Fold into triangles and seal edges, brushing with remaining egg and sprinkling sesame seeds.","Bake at 375°F (190°C) for 20-25 minutes until golden."]},
+  {id:61,name:"Israeli Couscous Breakfast Bowl",icon:"🥣",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["breakfast","lunch"],time:"20 min",desc:"A light, herby couscous bowl with crisp cucumber and fresh mint.",
+    ingredients:[{name:"Couscous",amount:"1 cup, uncooked"},{name:"Cucumber",amount:"1, diced"},{name:"Tomato",amount:"1, diced"},{name:"Olive Oil",amount:"2 tbsp"},{name:"Lemon",amount:"1, juiced"},{name:"Mint",amount:"2 tbsp, chopped"}],
+    steps:["Cook couscous according to package directions and let cool slightly.","Toss with diced cucumber and tomato.","Dress with olive oil and lemon juice.","Finish with chopped fresh mint."]},
+  {id:62,name:"Banana Walnut Muffins",icon:"🧁",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["breakfast","snack"],time:"35 min",desc:"Moist banana muffins studded with crunchy walnuts.",
+    ingredients:[{name:"Flour",amount:"2 cups"},{name:"Banana",amount:"3, mashed"},{name:"Eggs",amount:"2 large"},{name:"Butter",amount:"1/2 cup, melted"},{name:"Sugar",amount:"3/4 cup"},{name:"Walnuts",amount:"1/2 cup, chopped"},{name:"Baking Powder",amount:"1 tsp"}],
+    steps:["Mix mashed banana, melted butter, sugar, and eggs together.","Fold in flour and baking powder until just combined.","Fold in chopped walnuts.","Divide into a muffin tin and bake at 350°F (175°C) for 20-22 minutes."]},
+  {id:63,name:"Cottage Cheese & Berry Bowl",icon:"🍓",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["breakfast","snack"],time:"5 min",desc:"A simple, protein-rich bowl of cottage cheese with sweet fresh berries.",
+    ingredients:[{name:"Cottage Cheese",amount:"1 1/2 cups"},{name:"Strawberry",amount:"1 cup, sliced"},{name:"Blueberry",amount:"1/2 cup"},{name:"Honey",amount:"2 tbsp"}],
+    steps:["Divide cottage cheese between bowls.","Top with sliced strawberries and blueberries.","Drizzle with honey."]},
+  {id:64,name:"Challah French Toast",icon:"🍞",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["breakfast"],time:"20 min",desc:"Rich, eggy challah makes the best French toast — crisp outside, custardy in.",
+    ingredients:[{name:"Challah",amount:"8 thick slices"},{name:"Eggs",amount:"4 large"},{name:"Milk",amount:"3/4 cup"},{name:"Cinnamon",amount:"1 tsp"},{name:"Butter",amount:"2 tbsp"},{name:"Maple Syrup",amount:"1/4 cup, for serving"}],
+    steps:["Whisk eggs, milk, and cinnamon in a shallow dish.","Dip challah slices, coating both sides well.","Fry in butter over medium heat until golden on each side.","Serve warm with maple syrup."]},
+  {id:65,name:"Chicken Caesar-Style Wrap",icon:"🌯",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["lunch"],time:"20 min",desc:"A kosher take on the classic, with grilled chicken and a bright lemon-garlic dressing.",
+    ingredients:[{name:"Chicken Breast",amount:"2, boneless"},{name:"Lettuce",amount:"3 cups, chopped"},{name:"Tortilla",amount:"4 large"},{name:"Lemon",amount:"1, juiced"},{name:"Garlic",amount:"2 cloves"},{name:"Olive Oil",amount:"3 tbsp"}],
+    steps:["Season and grill or pan-sear the chicken until cooked through, then slice.","Whisk lemon juice, garlic, and olive oil for the dressing.","Toss lettuce with the dressing.","Fill tortillas with dressed lettuce and sliced chicken, then roll up."]},
+  {id:66,name:"Moroccan Carrot Salad",icon:"🥕",kosherType:"pareve",spice:"medium",kid:true,mealTypes:["lunch","snack"],time:"15 min",desc:"Sweet, warmly spiced shredded carrot salad with raisins and lemon.",
+    ingredients:[{name:"Carrot",amount:"5, grated"},{name:"Cumin",amount:"1 tsp"},{name:"Lemon",amount:"1, juiced"},{name:"Olive Oil",amount:"3 tbsp"},{name:"Cilantro",amount:"2 tbsp, chopped"},{name:"Raisins",amount:"1/4 cup"}],
+    steps:["Grate the carrots into a bowl.","Whisk cumin, lemon juice, and olive oil together.","Toss the dressing with the carrots, cilantro, and raisins.","Chill for at least 15 minutes before serving."]},
+  {id:67,name:"Tabbouleh",icon:"🥗",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["lunch","snack"],time:"25 min",desc:"A parsley-forward bulgur salad, bright with lemon and fresh mint.",
+    ingredients:[{name:"Bulgur",amount:"3/4 cup"},{name:"Parsley",amount:"1 1/2 cups, finely chopped"},{name:"Mint",amount:"1/4 cup, chopped"},{name:"Tomato",amount:"2, diced"},{name:"Lemon",amount:"1, juiced"},{name:"Olive Oil",amount:"3 tbsp"}],
+    steps:["Soak bulgur in hot water for 15-20 minutes until tender, then drain well.","Combine with chopped parsley, mint, and tomato.","Dress with lemon juice and olive oil.","Season with salt and chill briefly before serving."]},
+  {id:68,name:"Baba Ganoush Platter",icon:"🍆",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["lunch","snack"],time:"40 min",desc:"Smoky roasted eggplant blended with tahini and garlic.",
+    ingredients:[{name:"Eggplant",amount:"2 large"},{name:"Tahini",amount:"1/4 cup"},{name:"Lemon",amount:"1, juiced"},{name:"Garlic",amount:"2 cloves"},{name:"Pita",amount:"4"}],
+    steps:["Roast whole eggplants at 425°F (220°C) for 35-40 minutes until collapsed and soft.","Scoop out the flesh and discard the skins.","Blend or mash with tahini, lemon juice, and garlic.","Serve with warm pita."]},
+  {id:69,name:"Turkey Avocado Sandwich",icon:"🥪",kosherType:"meat",spice:"mild",kid:true,mealTypes:["lunch"],time:"10 min",desc:"Sliced turkey with creamy avocado, lettuce, and tomato.",
+    ingredients:[{name:"Turkey",amount:"1/2 lb, sliced"},{name:"Avocado",amount:"1"},{name:"Bread",amount:"4 slices"},{name:"Lettuce",amount:"4 leaves"},{name:"Tomato",amount:"1, sliced"},{name:"Mayonnaise",amount:"2 tbsp"}],
+    steps:["Mash or slice the avocado.","Spread mayonnaise on the bread.","Layer turkey, avocado, lettuce, and tomato.","Close the sandwich and slice in half."]},
+  {id:70,name:"Minestrone Soup",icon:"🍲",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["lunch","dinner"],time:"45 min",desc:"A hearty Italian vegetable and pasta soup, perfect for a chilly evening.",
+    ingredients:[{name:"Carrot",amount:"2, diced"},{name:"Celery",amount:"2 stalks, diced"},{name:"Zucchini",amount:"1, diced"},{name:"Kidney Beans",amount:"1 can (15 oz)"},{name:"Pasta",amount:"1 cup, small shape"},{name:"Tomato Sauce",amount:"3 cups"},{name:"Garlic",amount:"3 cloves"}],
+    steps:["Saute carrot, celery, and garlic until softened.","Add tomato sauce and enough water to make a soup consistency, simmer 15 minutes.","Add pasta and beans and simmer until pasta is tender, about 10 minutes.","Add zucchini in the last 5 minutes of cooking."]},
+  {id:71,name:"Greek Salad",icon:"🥗",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["lunch","dinner"],time:"15 min",desc:"Crisp cucumber and tomato with briny olives and salty feta.",
+    ingredients:[{name:"Cucumber",amount:"2, chopped"},{name:"Tomato",amount:"3, chopped"},{name:"Feta Cheese",amount:"1 cup, cubed"},{name:"Olives",amount:"1/2 cup"},{name:"Onion",amount:"1/2, sliced"},{name:"Olive Oil",amount:"3 tbsp"}],
+    steps:["Combine cucumber, tomato, and onion in a bowl.","Add olives and cubed feta.","Drizzle with olive oil and a pinch of oregano.","Toss gently and serve."]},
+  {id:72,name:"Butternut Squash Soup",icon:"🍲",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["lunch","dinner"],time:"45 min",desc:"A silky, naturally sweet roasted squash soup with warm autumn spice.",
+    ingredients:[{name:"Butternut Squash",amount:"1 large, cubed"},{name:"Onion",amount:"1, diced"},{name:"Garlic",amount:"3 cloves"},{name:"Cinnamon",amount:"1/4 tsp"},{name:"Nutmeg",amount:"1/4 tsp"},{name:"Olive Oil",amount:"2 tbsp"},{name:"Water",amount:"4 cups"}],
+    steps:["Roast cubed squash with olive oil at 400°F (200°C) for 25 minutes until tender.","Saute onion and garlic in a pot until soft.","Add roasted squash, cinnamon, nutmeg, and water, simmer 10 minutes.","Blend until smooth and creamy."]},
+  {id:73,name:"Turkey Meatball Soup",icon:"🍲",kosherType:"meat",spice:"mild",kid:true,mealTypes:["lunch","dinner"],time:"45 min",desc:"Light, tender turkey meatballs simmered in a savory vegetable broth.",
+    ingredients:[{name:"Ground Turkey",amount:"1 lb"},{name:"Eggs",amount:"1 large"},{name:"Breadcrumbs",amount:"1/3 cup"},{name:"Carrot",amount:"2, sliced"},{name:"Celery",amount:"2 stalks, sliced"},{name:"Onion",amount:"1, diced"},{name:"Water",amount:"7 cups"}],
+    steps:["Mix ground turkey with egg, breadcrumbs, salt, and pepper; form into small meatballs.","Saute onion, carrot, and celery in a pot until softened.","Add water and bring to a simmer.","Drop in the meatballs and simmer 20 minutes until cooked through."]},
+  {id:74,name:"Herb Roasted Turkey Breast",icon:"🦃",kosherType:"meat",spice:"mild",kid:true,mealTypes:["dinner"],time:"1 hr 15 min",desc:"A juicy, herb-crusted roasted turkey breast — great for a smaller holiday table.",
+    ingredients:[{name:"Turkey",amount:"3 lb, breast"},{name:"Rosemary",amount:"1 tbsp, chopped"},{name:"Thyme",amount:"1 tbsp, chopped"},{name:"Garlic",amount:"4 cloves, minced"},{name:"Olive Oil",amount:"3 tbsp"}],
+    steps:["Rub the turkey breast all over with olive oil, garlic, rosemary, and thyme.","Season generously with salt and pepper.","Roast at 350°F (175°C) for about 1 hour, until internal temperature reaches 165°F (74°C).","Rest 10 minutes before slicing."]},
+  {id:75,name:"BBQ Beef Ribs",icon:"🍖",kosherType:"meat",spice:"medium",kid:true,mealTypes:["dinner"],time:"2 hr 30 min",desc:"Fall-off-the-bone beef ribs slow-roasted in a smoky BBQ glaze.",
+    ingredients:[{name:"Beef Ribs",amount:"3 lb"},{name:"BBQ Sauce",amount:"1 1/2 cups"},{name:"Smoked Paprika",amount:"1 tbsp"},{name:"Garlic",amount:"3 cloves"}],
+    steps:["Rub the ribs with smoked paprika, garlic, salt, and pepper.","Cover tightly and slow-roast at 300°F (150°C) for about 2 hours, until tender.","Brush generously with BBQ sauce.","Broil for 5-8 minutes until the glaze caramelizes."]},
+  {id:76,name:"Duck Breast with Cherry Sauce",icon:"🦆",kosherType:"meat",spice:"mild",kid:false,mealTypes:["dinner"],time:"35 min",desc:"Crispy-skinned duck breast with a sweet-tart cherry pan sauce.",
+    ingredients:[{name:"Duck Breast",amount:"2"},{name:"Cherries",amount:"1 cup, pitted"},{name:"Honey",amount:"2 tbsp"},{name:"Balsamic Vinegar",amount:"2 tbsp"}],
+    steps:["Score the duck skin and sear skin-side down until crisp, then flip and finish cooking to desired doneness.","Rest the duck, then pour off most of the fat.","Add cherries, honey, and balsamic vinegar to the pan, simmer until syrupy.","Slice the duck and spoon the cherry sauce over top."]},
+  {id:77,name:"Herb-Crusted Cod",icon:"🐟",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["dinner"],time:"25 min",desc:"Flaky cod topped with a crisp garlicky breadcrumb crust.",
+    ingredients:[{name:"Cod",amount:"4 fillets"},{name:"Breadcrumbs",amount:"3/4 cup"},{name:"Parsley",amount:"2 tbsp, chopped"},{name:"Lemon",amount:"1"},{name:"Olive Oil",amount:"3 tbsp"}],
+    steps:["Mix breadcrumbs, parsley, lemon zest, and olive oil.","Press the mixture onto the top of each cod fillet.","Bake at 400°F (200°C) for 15-18 minutes, until the fish flakes easily and the top is golden.","Serve with lemon wedges."]},
+  {id:78,name:"Halibut with Olive Tapenade",icon:"🐟",kosherType:"pareve",spice:"mild",kid:false,mealTypes:["dinner"],time:"25 min",desc:"Pan-seared halibut topped with a briny chopped olive and lemon relish.",
+    ingredients:[{name:"Halibut",amount:"4 fillets"},{name:"Olives",amount:"1/2 cup, chopped"},{name:"Lemon",amount:"1"},{name:"Garlic",amount:"2 cloves"},{name:"Olive Oil",amount:"3 tbsp"}],
+    steps:["Season halibut with salt and pepper and sear in olive oil, 3-4 minutes per side.","Mix chopped olives, garlic, lemon zest and juice, and a drizzle of olive oil for the tapenade.","Spoon the tapenade over the cooked fish.","Serve immediately."]},
+  {id:79,name:"Moroccan Beef Tagine",icon:"🍲",kosherType:"meat",spice:"medium",kid:true,mealTypes:["dinner"],time:"1 hr 45 min",desc:"Slow-braised beef with dried apricot in warm, fragrant spice.",
+    ingredients:[{name:"Beef Steak",amount:"2 lb, cubed"},{name:"Apricot",amount:"1 cup, dried"},{name:"Onion",amount:"1, sliced"},{name:"Cinnamon",amount:"1 tsp"},{name:"Cumin",amount:"1 tsp"},{name:"Honey",amount:"2 tbsp"}],
+    steps:["Sear the cubed beef in a hot pot, then set aside.","Saute onion until soft, then add cinnamon and cumin.","Return the beef, add apricots, honey, and enough water to cover halfway.","Cover and simmer on low for about 1.5 hours, until the beef is tender."]},
+  {id:80,name:"Lemon Chicken Piccata",icon:"🍗",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["dinner"],time:"30 min",desc:"Thin chicken cutlets in a bright, garlicky lemon pan sauce.",
+    ingredients:[{name:"Chicken Breast",amount:"4, pounded thin"},{name:"Lemon",amount:"2"},{name:"Garlic",amount:"3 cloves"},{name:"Flour",amount:"1/2 cup"},{name:"Olive Oil",amount:"3 tbsp"}],
+    steps:["Dredge the chicken cutlets lightly in flour.","Pan-fry in olive oil until golden on both sides, then set aside.","Add garlic and lemon juice to the pan, scraping up the browned bits.","Return the chicken to the pan, coat in the sauce, and serve with lemon slices."]},
+  {id:81,name:"Beef and Broccoli",icon:"🥘",kosherType:"meat",spice:"medium",kid:true,mealTypes:["dinner"],time:"25 min",desc:"Tender sliced beef and crisp broccoli in a glossy soy-garlic sauce.",
+    ingredients:[{name:"Beef Steak",amount:"1 lb, thinly sliced"},{name:"Broccoli",amount:"3 cups, florets"},{name:"Soy Sauce",amount:"3 tbsp"},{name:"Garlic",amount:"3 cloves"},{name:"Ginger",amount:"1 tbsp, minced"},{name:"Rice",amount:"1 1/2 cups, uncooked"}],
+    steps:["Cook rice according to package directions.","Sear the sliced beef quickly in a very hot pan, then set aside.","Stir-fry broccoli with garlic and ginger until crisp-tender.","Return beef to the pan, add soy sauce, toss together, and serve over rice."]},
+  {id:82,name:"Eggplant Parmesan",icon:"🍆",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["dinner"],time:"1 hr",desc:"Breaded, fried eggplant layered with tomato sauce and melted cheese.",
+    ingredients:[{name:"Eggplant",amount:"2 large, sliced"},{name:"Breadcrumbs",amount:"1 1/2 cups"},{name:"Eggs",amount:"2 large"},{name:"Mozzarella",amount:"2 cups, shredded"},{name:"Parmesan",amount:"1/2 cup, grated"},{name:"Tomato Sauce",amount:"3 cups"}],
+    steps:["Dip eggplant slices in egg, then breadcrumbs, and pan-fry until golden.","Spread a layer of tomato sauce in a baking dish.","Layer fried eggplant, more sauce, and cheese, repeating until all ingredients are used.","Bake at 375°F (190°C) for 25-30 minutes until bubbly and golden."]},
+  {id:83,name:"Stuffed Cabbage Rolls",icon:"🥬",kosherType:"meat",spice:"mild",kid:true,mealTypes:["dinner"],time:"1 hr 15 min",desc:"Tender cabbage leaves wrapped around a savory beef and rice filling.",
+    ingredients:[{name:"Cabbage",amount:"1 head"},{name:"Ground Beef",amount:"1 lb"},{name:"Rice",amount:"1/2 cup, cooked"},{name:"Tomato Sauce",amount:"2 1/2 cups"},{name:"Onion",amount:"1, diced"}],
+    steps:["Blanch cabbage leaves briefly until pliable.","Mix ground beef, cooked rice, diced onion, salt, and pepper.","Spoon filling onto each leaf and roll up, tucking in the sides.","Arrange in a pot, cover with tomato sauce, and simmer covered for 45 minutes."]},
+  {id:84,name:"Turkey Chili",icon:"🌶️",kosherType:"meat",spice:"spicy",kid:false,mealTypes:["dinner"],time:"40 min",desc:"A leaner take on chili, with ground turkey and plenty of warm spice.",
+    ingredients:[{name:"Ground Turkey",amount:"1 1/2 lb"},{name:"Kidney Beans",amount:"1 can (15 oz)"},{name:"Tomato Sauce",amount:"2 cups"},{name:"Chili Powder",amount:"2 tbsp"},{name:"Cumin",amount:"1 tbsp"},{name:"Bell Pepper",amount:"1, diced"}],
+    steps:["Brown the ground turkey with diced bell pepper.","Stir in chili powder and cumin, cook 1 minute.","Add tomato sauce and beans, simmer 25 minutes.","Adjust seasoning and serve hot."]},
+  {id:85,name:"Baked Teriyaki Salmon",icon:"🐟",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["dinner"],time:"25 min",desc:"Glossy, sweet-savory salmon baked in a simple homemade teriyaki glaze.",
+    ingredients:[{name:"Salmon",amount:"4 fillets"},{name:"Soy Sauce",amount:"1/4 cup"},{name:"Honey",amount:"3 tbsp"},{name:"Ginger",amount:"1 tbsp, minced"},{name:"Garlic",amount:"2 cloves"}],
+    steps:["Whisk soy sauce, honey, ginger, and garlic together.","Marinate the salmon in the mixture for 10-15 minutes.","Bake at 400°F (200°C) for 12-15 minutes, basting once with extra sauce.","Serve with the pan juices spooned over top."]},
+  {id:86,name:"Wild Rice Pilaf with Mushrooms",icon:"🍚",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["dinner"],time:"45 min",desc:"Nutty wild rice and earthy mushrooms make an elegant, hearty side.",
+    ingredients:[{name:"Wild Rice",amount:"1 cup, uncooked"},{name:"Mushroom",amount:"2 cups, sliced"},{name:"Onion",amount:"1/2, diced"},{name:"Garlic",amount:"2 cloves"},{name:"Thyme",amount:"1 tsp"},{name:"Water",amount:"3 cups"}],
+    steps:["Cook wild rice in water according to package directions.","Saute mushroom, onion, and garlic until golden.","Add thyme and cook another minute.","Fold the mushroom mixture into the cooked rice."]},
+  {id:87,name:"Butternut Squash Risotto",icon:"🍚",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["dinner"],time:"45 min",desc:"Creamy, slow-stirred risotto studded with roasted squash and parmesan.",
+    ingredients:[{name:"Butternut Squash",amount:"2 cups, cubed"},{name:"Rice",amount:"1 1/2 cups, uncooked"},{name:"Parmesan",amount:"1/2 cup, grated"},{name:"Onion",amount:"1/2, diced"},{name:"Butter",amount:"3 tbsp"},{name:"Water",amount:"5 cups, warm"}],
+    steps:["Roast cubed squash at 400°F (200°C) for 20 minutes until tender.","Saute onion in butter, then add rice and toast 1 minute.","Add warm water a ladle at a time, stirring often, until rice is creamy and tender, about 20 minutes.","Fold in roasted squash and parmesan before serving."]},
+  {id:88,name:"Shepherd's Pie",icon:"🥧",kosherType:"meat",spice:"mild",kid:true,mealTypes:["dinner"],time:"1 hr",desc:"Savory ground beef and vegetables topped with fluffy mashed potato.",
+    ingredients:[{name:"Ground Beef",amount:"1 lb"},{name:"Potato",amount:"5, peeled"},{name:"Carrot",amount:"2, diced"},{name:"Peas",amount:"1 cup"},{name:"Onion",amount:"1, diced"}],
+    steps:["Boil the potatoes until tender, then mash with a little olive oil and salt.","Brown the ground beef with onion and carrot.","Stir in peas and a splash of water, then spread into a baking dish.","Top with mashed potato and bake at 400°F (200°C) for 20-25 minutes until golden."]},
+  {id:89,name:"Coconut Chicken Tikka",icon:"🍛",kosherType:"pareve",spice:"spicy",kid:true,mealTypes:["dinner"],time:"45 min",desc:"Warmly spiced chicken thighs simmered in a rich coconut milk sauce.",
+    ingredients:[{name:"Chicken Thighs",amount:"6, boneless"},{name:"Coconut Milk",amount:"1 can (13.5 oz)"},{name:"Tomato Sauce",amount:"1 cup"},{name:"Garam Masala",amount:"2 tbsp"},{name:"Ginger",amount:"1 tbsp, minced"},{name:"Garlic",amount:"3 cloves"}],
+    steps:["Season chicken with garam masala and sear until browned.","Add garlic and ginger, cook 1 minute.","Pour in tomato sauce and coconut milk, simmer 20-25 minutes until the chicken is cooked through and the sauce thickens.","Serve over rice."]},
+  {id:90,name:"Beef and Mushroom Braise",icon:"🍖",kosherType:"meat",spice:"mild",kid:true,mealTypes:["dinner"],time:"2 hr 30 min",desc:"A rich, slow-braised beef stew with mushroom and carrot in a savory broth.",
+    ingredients:[{name:"Beef Brisket",amount:"2.5 lb, cubed"},{name:"Mushroom",amount:"2 cups, quartered"},{name:"Carrot",amount:"3, sliced"},{name:"Onion",amount:"1, sliced"},{name:"Garlic",amount:"3 cloves"},{name:"Thyme",amount:"1 tsp"}],
+    steps:["Sear the beef cubes in a hot pot, then set aside.","Saute onion, mushroom, and garlic until browned.","Return the beef, add thyme and enough water to mostly cover.","Cover and braise at 325°F (165°C) for about 2 hours, until fork-tender."]},
+  {id:91,name:"Avocado Cucumber Sushi Rolls",icon:"🍣",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["dinner","lunch"],time:"40 min",desc:"Fresh, simple vegetarian sushi rolls with creamy avocado and crisp cucumber.",
+    ingredients:[{name:"Rice",amount:"2 cups, uncooked"},{name:"Avocado",amount:"2"},{name:"Cucumber",amount:"1"},{name:"Sesame Seeds",amount:"2 tbsp"},{name:"Soy Sauce",amount:"1/4 cup, for serving"},{name:"Rice Vinegar",amount:"3 tbsp"}],
+    steps:["Cook rice, then toss with rice vinegar and let cool.","Slice avocado and cucumber into thin strips.","Spread rice on a nori sheet or plastic wrap, layer avocado and cucumber, and roll tightly.","Slice into rounds, sprinkle with sesame seeds, and serve with soy sauce."]},
+  {id:92,name:"Chicken Fajitas",icon:"🌮",kosherType:"meat",spice:"medium",kid:true,mealTypes:["dinner","lunch"],time:"30 min",desc:"Sizzling spiced chicken and peppers, wrapped up in warm tortillas.",
+    ingredients:[{name:"Chicken Breast",amount:"1.5 lb, sliced"},{name:"Bell Pepper",amount:"2, sliced"},{name:"Onion",amount:"1, sliced"},{name:"Tortilla",amount:"8"},{name:"Cumin",amount:"1 tbsp"},{name:"Paprika",amount:"1 tbsp"},{name:"Lime",amount:"1"}],
+    steps:["Toss sliced chicken with cumin, paprika, salt, and pepper.","Saute chicken in a hot pan until cooked through, then set aside.","Saute bell pepper and onion in the same pan until slightly charred.","Combine with the chicken, squeeze lime over top, and serve in warm tortillas."]},
+  {id:93,name:"Trail Mix",icon:"🥜",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["snack"],time:"5 min",desc:"A simple, customizable mix of nuts, dried fruit, and chocolate.",
+    ingredients:[{name:"Almonds",amount:"1/2 cup"},{name:"Walnuts",amount:"1/2 cup"},{name:"Raisins",amount:"1/2 cup"},{name:"Chocolate Chips",amount:"1/2 cup"},{name:"Sunflower Seeds",amount:"1/4 cup"}],
+    steps:["Combine all ingredients in a large bowl.","Toss to mix evenly.","Store in an airtight container."]},
+  {id:94,name:"Deviled Eggs",icon:"🥚",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["snack","lunch"],time:"20 min",desc:"Classic creamy deviled eggs with a hint of mustard and paprika.",
+    ingredients:[{name:"Eggs",amount:"8 large"},{name:"Mayonnaise",amount:"1/3 cup"},{name:"Mustard",amount:"1 tbsp"},{name:"Paprika",amount:"1/2 tsp, for garnish"}],
+    steps:["Hard boil the eggs, cool, then halve and remove the yolks.","Mash yolks with mayonnaise and mustard until smooth.","Spoon or pipe the filling back into the egg white halves.","Sprinkle with paprika before serving."]},
+  {id:95,name:"Za'atar Pita Chips",icon:"🫓",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["snack"],time:"15 min",desc:"Crispy baked pita wedges brushed with olive oil and fragrant za'atar.",
+    ingredients:[{name:"Pita",amount:"4"},{name:"Olive Oil",amount:"3 tbsp"},{name:"Za'atar",amount:"2 tbsp"}],
+    steps:["Cut pita into wedges.","Brush with olive oil and sprinkle generously with za'atar.","Spread on a baking sheet in a single layer.","Bake at 375°F (190°C) for 8-10 minutes until crisp."]},
+  {id:96,name:"Caprese Skewers",icon:"🍅",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["snack","lunch"],time:"10 min",desc:"Bite-sized skewers of fresh mozzarella, tomato, and basil.",
+    ingredients:[{name:"Mozzarella",amount:"1 cup, small balls"},{name:"Tomato",amount:"1 cup, cherry, halved"},{name:"Basil",amount:"1/4 cup, leaves"},{name:"Balsamic Vinegar",amount:"2 tbsp, for drizzling"}],
+    steps:["Thread mozzarella, tomato, and basil leaves onto small skewers.","Arrange on a platter.","Drizzle with balsamic vinegar before serving."]},
+  {id:97,name:"Cinnamon Baked Apple Chips",icon:"🍎",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["snack","dessert"],time:"2 hr",desc:"Thin apple slices baked low and slow into crisp, naturally sweet chips.",
+    ingredients:[{name:"Apple",amount:"4, thinly sliced"},{name:"Cinnamon",amount:"1 tsp"}],
+    steps:["Slice apples very thinly, removing seeds.","Arrange in a single layer on a baking sheet and sprinkle with cinnamon.","Bake at 225°F (110°C) for about 1.5-2 hours, flipping halfway, until crisp.","Cool completely before storing."]},
+  {id:98,name:"Garlic Herb Stuffed Mushrooms",icon:"🍄",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["snack","dinner"],time:"30 min",desc:"Savory mushroom caps stuffed with a cheesy garlic breadcrumb filling.",
+    ingredients:[{name:"Mushroom",amount:"16 large, stemmed"},{name:"Cheese",amount:"1/2 cup, shredded"},{name:"Breadcrumbs",amount:"1/2 cup"},{name:"Garlic",amount:"2 cloves"},{name:"Parsley",amount:"2 tbsp, chopped"}],
+    steps:["Mix breadcrumbs, cheese, minced garlic, and parsley.","Stuff the mixture into the mushroom caps.","Arrange on a baking sheet.","Bake at 375°F (190°C) for 18-20 minutes until golden and the mushrooms are tender."]},
+  {id:99,name:"Chocolate Babka",icon:"🍫",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["dessert"],time:"3 hr",desc:"A rich, swirled yeasted loaf laced with chocolate and cinnamon.",
+    ingredients:[{name:"Flour",amount:"3 1/2 cups"},{name:"Butter",amount:"1/2 cup"},{name:"Eggs",amount:"2 large"},{name:"Sugar",amount:"1/3 cup"},{name:"Chocolate Chips",amount:"1 cup"},{name:"Cocoa Powder",amount:"3 tbsp"},{name:"Yeast",amount:"2 1/4 tsp"}],
+    steps:["Make a soft yeasted dough with flour, butter, eggs, sugar, and yeast; let rise 1.5-2 hours.","Roll out and spread with melted chocolate chips and cocoa powder.","Roll up, twist, and place in a loaf pan; let rise 30 minutes.","Bake at 350°F (175°C) for about 35-40 minutes until deep golden."]},
+  {id:100,name:"Walnut Baklava",icon:"🍯",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["dessert"],time:"1 hr",desc:"Layers of flaky phyllo and spiced walnuts, soaked in honey syrup.",
+    ingredients:[{name:"Phyllo Dough",amount:"1 package"},{name:"Walnuts",amount:"2 cups, chopped"},{name:"Honey",amount:"3/4 cup"},{name:"Cinnamon",amount:"1 tsp"},{name:"Butter",amount:"1 cup, melted"}],
+    steps:["Layer sheets of phyllo in a baking dish, brushing each with melted butter.","Sprinkle a layer of cinnamon-spiced chopped walnuts every few sheets, continuing until ingredients are used.","Cut into diamonds before baking, then bake at 350°F (175°C) for 40-45 minutes until golden.","Pour warm honey over the hot baklava and let it soak in before serving."]},
+  {id:101,name:"Halva-Stuffed Dates",icon:"🍬",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["dessert","snack"],time:"15 min",desc:"Sweet dates filled with a nutty tahini-honey mixture and pistachio.",
+    ingredients:[{name:"Dates",amount:"16, pitted"},{name:"Tahini",amount:"1/3 cup"},{name:"Honey",amount:"2 tbsp"},{name:"Pistachios",amount:"1/4 cup, chopped"}],
+    steps:["Mix tahini and honey until smooth.","Spoon the mixture into each pitted date.","Top with chopped pistachios.","Chill briefly before serving."]},
+  {id:102,name:"Lemon Bars",icon:"🍋",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["dessert"],time:"1 hr",desc:"A buttery shortbread crust topped with a tangy, sweet lemon filling.",
+    ingredients:[{name:"Flour",amount:"2 cups"},{name:"Butter",amount:"1 cup"},{name:"Sugar",amount:"1 1/2 cups"},{name:"Eggs",amount:"4 large"},{name:"Lemon",amount:"3, juiced and zested"}],
+    steps:["Combine 1 3/4 cups flour, butter, and 1/2 cup sugar into a dough; press into a baking pan and bake at 350°F (175°C) for 15 minutes.","Whisk eggs, remaining sugar, lemon juice, and zest with the remaining flour.","Pour over the baked crust.","Bake another 20-22 minutes until set, then cool completely before slicing."]},
+  {id:103,name:"Pumpkin Pie",icon:"🥧",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["dessert"],time:"1 hr 30 min",desc:"A classic spiced pumpkin custard pie, perfect for a holiday table.",
+    ingredients:[{name:"Pumpkin",amount:"2 cups, pureed"},{name:"Eggs",amount:"3 large"},{name:"Milk",amount:"1 cup"},{name:"Sugar",amount:"3/4 cup"},{name:"Cinnamon",amount:"1 tsp"},{name:"Nutmeg",amount:"1/4 tsp"},{name:"Flour",amount:"1 1/2 cups, for crust"}],
+    steps:["Make a simple crust from flour, a little butter, and cold water; press into a pie dish.","Whisk pumpkin puree, eggs, milk, sugar, cinnamon, and nutmeg together.","Pour into the crust.","Bake at 375°F (190°C) for 50-55 minutes until set, cooling completely before slicing."]},
+  {id:104,name:"Classic Chocolate Chip Cookies",icon:"🍪",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["dessert","snack"],time:"30 min",desc:"Soft, chewy cookies loaded with melty chocolate chips.",
+    ingredients:[{name:"Flour",amount:"2 1/4 cups"},{name:"Butter",amount:"1 cup"},{name:"Sugar",amount:"3/4 cup"},{name:"Brown Sugar",amount:"3/4 cup"},{name:"Eggs",amount:"2 large"},{name:"Chocolate Chips",amount:"2 cups"},{name:"Baking Soda",amount:"1 tsp"}],
+    steps:["Cream butter with sugar and brown sugar until fluffy.","Beat in the eggs.","Fold in flour, baking soda, and chocolate chips.","Scoop onto a baking sheet and bake at 375°F (190°C) for 9-11 minutes until golden at the edges."]},
+  {id:105,name:"Fried Jelly Sufganiyot",icon:"🍩",kosherType:"pareve",spice:"mild",kid:true,mealTypes:["dessert"],time:"2 hr",desc:"Classic Hanukkah jelly-filled doughnuts, fried until golden and dusted with sugar.",
+    ingredients:[{name:"Flour",amount:"3 cups"},{name:"Yeast",amount:"2 1/4 tsp"},{name:"Sugar",amount:"1/4 cup"},{name:"Eggs",amount:"2 large"},{name:"Strawberry",amount:"1 cup, mashed into jam"},{name:"Powdered Sugar",amount:"1/4 cup, for dusting"}],
+    steps:["Make a soft yeasted dough with flour, sugar, yeast, and eggs; let rise 1 hour.","Roll out and cut into rounds.","Fry in hot oil until golden on both sides, then drain.","Fill with mashed strawberry jam using a piping bag, and dust with powdered sugar."]},
+  {id:106,name:"Banana Bread",icon:"🍞",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["dessert","breakfast"],time:"1 hr 10 min",desc:"A moist, classic loaf packed with ripe banana and toasted walnuts.",
+    ingredients:[{name:"Flour",amount:"2 cups"},{name:"Banana",amount:"3, mashed"},{name:"Eggs",amount:"2 large"},{name:"Butter",amount:"1/2 cup, melted"},{name:"Sugar",amount:"3/4 cup"},{name:"Baking Soda",amount:"1 tsp"},{name:"Walnuts",amount:"1/2 cup, chopped"}],
+    steps:["Mix mashed banana, melted butter, sugar, and eggs.","Fold in flour and baking soda until just combined.","Fold in walnuts.","Pour into a loaf pan and bake at 350°F (175°C) for about 55-60 minutes."]},
+  {id:107,name:"Pecan Pie",icon:"🥧",kosherType:"dairy",spice:"mild",kid:true,mealTypes:["dessert"],time:"1 hr 20 min",desc:"A rich, gooey pecan pie with a buttery crust — a holiday classic.",
+    ingredients:[{name:"Pecans",amount:"2 cups"},{name:"Eggs",amount:"3 large"},{name:"Corn Syrup",amount:"1 cup"},{name:"Sugar",amount:"1/2 cup"},{name:"Butter",amount:"3 tbsp, melted"},{name:"Flour",amount:"1 1/2 cups, for crust"}],
+    steps:["Make a simple crust from flour, a little butter, and cold water; press into a pie dish.","Whisk eggs, corn syrup, sugar, and melted butter together.","Stir in the pecans and pour into the crust.","Bake at 350°F (175°C) for 50-55 minutes until set, cooling completely before slicing."]},
+];
+
+/* ================= STATE ================= */
+let selectedIngredients = [];
+let currentStep = 1;
+let selectedMealType = null;
+let selectedEater = null;
+let selectedSpice = null;
+let selectedKosh = null;
+let lastResults = [];
+let openRecipeId = null;
+
+let currentUser = null;
+const usersDB = {}; // demo, in-memory only for this session
+let authMode = "login";
+
+const MEAL_TYPES = [
+  {id:"breakfast", label:"Breakfast", icon:"🌅"},
+  {id:"lunch", label:"Lunch", icon:"🥙"},
+  {id:"dinner", label:"Dinner", icon:"🍽️"},
+  {id:"snack", label:"Snack", icon:"🍿"},
+  {id:"dessert", label:"Dessert", icon:"🍰"},
+  {id:"breakfast-fast", label:"Break-the-Fast", icon:"🥯"},
+];
+const EATERS = [
+  {id:"kids", label:"Kids", icon:"🧒"},
+  {id:"adults", label:"Adults", icon:"🧑"},
+  {id:"family", label:"Whole Family", icon:"👨‍👩‍👧‍👦"},
+  {id:"guests", label:"Guests", icon:"🎉"},
+];
+const SPICE_LEVELS = [
+  {id:"mild", label:"Mild", icon:"🙂"},
+  {id:"medium", label:"Medium", icon:"🌶️"},
+  {id:"spicy", label:"Spicy", icon:"🔥"},
+  {id:"any", label:"No Preference", icon:"🤷"},
+];
+const KOSH_TYPES = [
+  {id:"meat", label:"Meat", icon:"🥩"},
+  {id:"dairy", label:"Dairy", icon:"🧀"},
+  {id:"pareve", label:"Pareve", icon:"🥦"},
+  {id:"any", label:"Any", icon:"🤷"},
+];
+
+/* ================= WIZARD STEPS ================= */
+function renderStepsBar(){
+  const bar = document.getElementById("stepsBar");
+  const labels = ["Ingredients","Meal","Preferences","Recipes"];
+  let html = "";
+  labels.forEach((label, i)=>{
+    const n = i+1;
+    const cls = n < currentStep ? "done" : (n === currentStep ? "active" : "");
+    html += '<div class="step-dot '+cls+'"><span class="num">'+(n<currentStep?"✓":n)+'</span><span>'+label+'</span></div>';
+    if(n < labels.length) html += '<div class="step-line"></div>';
+  });
+  bar.innerHTML = html;
+}
+function goToStep(n){
+  if(n===2 && selectedIngredients.length===0){ alert("Add at least one ingredient first!"); return; }
+  if(n===4){ runMatching(); }
+  currentStep = n;
+  for(let i=1;i<=4;i++){ document.getElementById("panel"+i).classList.toggle("active", i===n); }
+  renderStepsBar();
+  window.scrollTo({top: document.querySelector(".wizard").offsetTop - 90, behavior:"smooth"});
+}
+
+/* ================= STEP 1: Ingredients ================= */
+function renderIngredients(){
+  const q = document.getElementById("ingSearch").value.trim().toLowerCase();
+  const wrap = document.getElementById("ingCategories");
+  let html = "";
+  INGREDIENTS.forEach(group=>{
+    const items = group.items.filter(x => !q || x.toLowerCase().includes(q));
+    if(items.length===0) return;
+    html += '<div><div class="ing-cat-label">'+group.cat+'</div><div class="ing-chip-grid">';
+    items.forEach(item=>{
+      const sel = selectedIngredients.includes(item) ? "selected" : "";
+      html += '<div class="ing-chip '+sel+'" onclick="toggleIngredient(\''+item.replace(/'/g,"\\'")+'\')">'+item+'</div>';
+    });
+    html += '</div></div>';
+  });
+  wrap.innerHTML = html || '<div style="color:var(--text-dim);font-size:13px;">No matches — press Enter to add it as a custom ingredient.</div>';
+}
+function toggleIngredient(name){
+  const i = selectedIngredients.indexOf(name);
+  if(i>-1) selectedIngredients.splice(i,1); else selectedIngredients.push(name);
+  renderIngredients();
+  renderSelectedBar();
+}
+function addCustomIngredient(){
+  const input = document.getElementById("ingSearch");
+  const val = input.value.trim();
+  if(!val) return;
+  if(!selectedIngredients.some(x=>x.toLowerCase()===val.toLowerCase())){
+    selectedIngredients.push(val);
+  }
+  input.value = "";
+  renderIngredients();
+  renderSelectedBar();
+}
+function renderSelectedBar(){
+  const bar = document.getElementById("selectedBar");
+  if(selectedIngredients.length===0){ bar.innerHTML = '<span style="color:var(--text-dim);font-size:12.5px;">Nothing selected yet.</span>'; return; }
+  bar.innerHTML = selectedIngredients.map(name =>
+    '<div class="selected-tag">'+name+'<button onclick="toggleIngredient(\''+name.replace(/'/g,"\\'")+'\')">✕</button></div>'
+  ).join("");
+}
+
+/* ================= STEP 2: Meal type ================= */
+function renderMealTypeGrid(){
+  const grid = document.getElementById("mealTypeGrid");
+  grid.innerHTML = MEAL_TYPES.map(m =>
+    '<div class="option-card '+(selectedMealType===m.id?"selected":"")+'" onclick="selectMealType(\''+m.id+'\')"><div class="oc-icon">'+m.icon+'</div><div class="oc-label">'+m.label+'</div></div>'
+  ).join("");
+}
+function selectMealType(id){ selectedMealType = id; renderMealTypeGrid(); }
+
+/* ================= STEP 3: Preferences ================= */
+function renderPrefGrids(){
+  document.getElementById("eaterGrid").innerHTML = EATERS.map(e =>
+    '<div class="option-card '+(selectedEater===e.id?"selected":"")+'" onclick="selectEater(\''+e.id+'\')"><div class="oc-icon">'+e.icon+'</div><div class="oc-label">'+e.label+'</div></div>'
+  ).join("");
+  document.getElementById("spiceGrid").innerHTML = SPICE_LEVELS.map(s =>
+    '<div class="option-card '+(selectedSpice===s.id?"selected":"")+'" onclick="selectSpice(\''+s.id+'\')"><div class="oc-icon">'+s.icon+'</div><div class="oc-label">'+s.label+'</div></div>'
+  ).join("");
+  document.getElementById("koshGrid").innerHTML = KOSH_TYPES.map(k =>
+    '<div class="option-card '+(selectedKosh===k.id?"selected":"")+'" onclick="selectKosh(\''+k.id+'\')"><div class="oc-icon">'+k.icon+'</div><div class="oc-label">'+k.label+'</div></div>'
+  ).join("");
+}
+function selectEater(id){ selectedEater = id; renderPrefGrids(); }
+function selectSpice(id){ selectedSpice = id; renderPrefGrids(); }
+function selectKosh(id){ selectedKosh = id; renderPrefGrids(); }
+
+/* ================= MATCHING (strict: only 100% ingredient matches) ================= */
+function normalize(s){ return s.trim().toLowerCase(); }
+function isStaple(name){ return STAPLES.includes(normalize(name)); }
+
+function scoreRecipe(recipe){
+  const have = selectedIngredients.map(normalize);
+  const needed = recipe.ingredients.filter(i=>!isStaple(i.name));
+  const matched = needed.filter(i => have.includes(normalize(i.name)));
+  const fullMatch = needed.length > 0 && matched.length === needed.length;
+  let score = 0;
+  if(fullMatch){
+    score = 100;
+    if(selectedMealType && recipe.mealTypes.includes(selectedMealType)) score += 25;
+    if(selectedKosh && selectedKosh!=="any"){
+      if(recipe.kosherType===selectedKosh) score += 15; else score -= 1000;
+    }
+    if(selectedSpice && selectedSpice!=="any"){
+      if(recipe.spice===selectedSpice) score += 15; else score -= 5;
+    }
+    if(selectedEater==="kids" && !recipe.kid) score -= 1000;
+  }
+  return {recipe, score, fullMatch, matchedCount:matched.length, neededCount:needed.length};
+}
+
+function runMatching(){
+  const scored = RECIPES.map(scoreRecipe).filter(s=>s.fullMatch && s.score>0).sort((a,b)=>b.score-a.score);
+  lastResults = scored;
+  renderResults();
+}
+
+function renderResults(){
+  document.getElementById("resultsSub").textContent =
+    lastResults.length===0
+    ? "No recipes match all of your selected ingredients and preferences yet — add a few more ingredients and try again."
+    : "Every recipe below uses only ingredients you already have — "+lastResults.length+" match"+(lastResults.length===1?"":"es")+" found.";
+  const grid = document.getElementById("resultsGrid");
+  if(lastResults.length===0){
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--text-dim);border:1px dashed var(--border-strong);border-radius:14px;">Try adding more ingredients, or loosen your meal type / spice / meat-dairy-pareve filters.</div>';
+    return;
+  }
+  grid.innerHTML = lastResults.map(({recipe})=>{
+    return '<div class="recipe-card" onclick="openRecipeModal('+recipe.id+')">'+
+      '<div class="recipe-card-top"><div class="recipe-icon">'+recipe.icon+'</div><div>'+
+      '<div class="recipe-name">'+recipe.name+'</div>'+
+      '<div class="recipe-badges">'+
+      '<span class="badge '+recipe.kosherType+'">'+recipe.kosherType+'</span>'+
+      '<span class="badge spice">'+recipe.spice+'</span>'+
+      (recipe.kid ? '<span class="badge kid">kid-friendly</span>' : '')+
+      '</div></div></div>'+
+      '<div class="recipe-desc">'+recipe.desc+'</div>'+
+      '<div class="recipe-match">✓ You have everything · '+recipe.time+'</div>'+
+      '</div>';
+  }).join("");
+}
+
+/* ================= RECIPE MODAL ================= */
+function openRecipeModal(id){
+  const recipe = RECIPES.find(r=>r.id===id);
+  openRecipeId = id;
+  document.getElementById("rmIcon").textContent = recipe.icon;
+  document.getElementById("rmTitle").textContent = recipe.name;
+  document.getElementById("rmDesc").textContent = recipe.desc;
+  document.getElementById("rmBadges").innerHTML =
+    '<span class="badge '+recipe.kosherType+'">'+recipe.kosherType+'</span>'+
+    '<span class="badge spice">'+recipe.spice+'</span>'+
+    (recipe.kid ? '<span class="badge kid">kid-friendly</span>' : '')+
+    '<span class="badge" style="background:var(--panel-2);color:var(--text-dim);">'+recipe.time+'</span>';
+  document.getElementById("rmIngredients").innerHTML = recipe.ingredients.map(ing=>
+    '<li class="have"><span class="ing-name">'+ing.name+'</span><span class="ing-amount">'+ing.amount+'</span></li>'
+  ).join("");
+  document.getElementById("rmSteps").innerHTML = recipe.steps.map(s=>'<li>'+s+'</li>').join("");
+  document.getElementById("recipeModalOverlay").classList.add("open");
+}
+function closeRecipeModal(){ document.getElementById("recipeModalOverlay").classList.remove("open"); }
+
+/* ================= ACCOUNTS (demo, in-memory only) ================= */
+function renderAuthArea(){
+  const area = document.getElementById("authArea");
+  if(currentUser){
+    area.innerHTML = '<div class="user-chip" onclick="openHistoryModal()">'+
+      '<div class="user-avatar">'+currentUser.username.charAt(0).toUpperCase()+'</div>'+
+      '<div><div class="user-chip-name">'+currentUser.username+'</div></div>'+
+      '</div>';
+  } else {
+    area.innerHTML = '<button class="btn btn-primary" onclick="openAuthModal()">Sign In</button>';
+  }
+}
+function openAuthModal(){ document.getElementById("authModalOverlay").classList.add("open"); document.getElementById("authError").textContent=""; }
+function closeAuthModal(){ document.getElementById("authModalOverlay").classList.remove("open"); }
+function setAuthTab(mode){
+  authMode = mode;
+  document.getElementById("tabLogin").classList.toggle("active", mode==="login");
+  document.getElementById("tabSignup").classList.toggle("active", mode==="signup");
+  document.getElementById("authSubmitBtn").textContent = mode==="login" ? "Log In" : "Sign Up";
+  document.getElementById("authError").textContent = "";
+}
+function handleGoogleClick(){
+  document.getElementById("authError").style.color = "var(--olive)";
+  document.getElementById("authError").textContent = "Real Google sign-in needs a registered backend — use username & password below for now.";
+}
+function handleAuthSubmit(){
+  const username = document.getElementById("authUsername").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const errEl = document.getElementById("authError");
+  errEl.style.color = "var(--tomato)";
+  if(!username || !password){ errEl.textContent = "Enter a username and password."; return; }
+  if(authMode==="signup"){
+    if(usersDB[username]){ errEl.textContent = "That username is already taken this session."; return; }
+    usersDB[username] = {password, mealHistory:[]};
+    currentUser = {username, mealHistory: usersDB[username].mealHistory};
+  } else {
+    const record = usersDB[username];
+    if(!record || record.password !== password){ errEl.textContent = "No matching account this session. Try Sign Up instead."; return; }
+    currentUser = {username, mealHistory: record.mealHistory};
+  }
+  closeAuthModal();
+  renderAuthArea();
+}
+function signOut(){ currentUser = null; renderAuthArea(); }
+
+function saveCurrentRecipeToHistory(){
+  if(!currentUser){ closeRecipeModal(); openAuthModal(); return; }
+  const recipe = RECIPES.find(r=>r.id===openRecipeId);
+  currentUser.mealHistory.push({name:recipe.name, icon:recipe.icon, kosherType:recipe.kosherType, mealType:selectedMealType});
+  closeRecipeModal();
+}
+function openHistoryModal(){
+  const list = document.getElementById("historyList");
+  if(!currentUser || currentUser.mealHistory.length===0){
+    list.innerHTML = '<div class="history-empty">No saved meals yet — open a recipe and hit "Save to My Meals."</div>';
+  } else {
+    list.innerHTML = currentUser.mealHistory.map(m=>
+      '<div class="history-item"><div class="recipe-icon">'+m.icon+'</div><div><div style="font-weight:600;font-size:14px;">'+m.name+'</div>'+
+      '<div style="font-size:11.5px;color:var(--text-dim);text-transform:capitalize;">'+m.kosherType+(m.mealType?" · "+m.mealType:"")+'</div></div></div>'
+    ).join("");
+  }
+  list.insertAdjacentHTML("beforeend", '<button class="btn btn-ghost" style="margin-top:6px;" onclick="signOut();closeHistoryModal();">Sign Out</button>');
+  document.getElementById("historyModalOverlay").classList.add("open");
+}
+function closeHistoryModal(){ document.getElementById("historyModalOverlay").classList.remove("open"); }
+
+document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeRecipeModal(); closeAuthModal(); closeHistoryModal(); } });
+
+/* ================= INIT ================= */
+renderStepsBar();
+renderIngredients();
+renderSelectedBar();
+renderMealTypeGrid();
+renderPrefGrids();
+renderAuthArea();
+</script>
+</body>
+</html>
